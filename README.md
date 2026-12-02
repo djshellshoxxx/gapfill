@@ -1,5 +1,9 @@
 # GapFill
 
+<a href="https://djshellshoxxx.github.io/circuitdriftlabs/"><img src="docs/assets/cdl-mark.svg" alt="Circuit Drift Labs" width="48" height="48"></a>
+
+[Explore Circuit Drift Labs](https://djshellshoxxx.github.io/circuitdriftlabs/) · [Project index](https://djshellshoxxx.github.io/circuitdriftlabs/#projects)
+
 > **Free/open Circuit Drift Labs plugin.** GapFill is maintained as a useful experimental creative effect and community tool rather than a premium paid product.
 
 
