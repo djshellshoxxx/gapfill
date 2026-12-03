@@ -57,22 +57,18 @@ void ExplainState::attach (GapFillAudioProcessor& proc, juce::AudioProcessorValu
 void ExplainState::onChunk (const ChunkInfo& c) noexcept
 {
     sampleRate.store (c.sampleRate, std::memory_order_relaxed);
+    const auto hostBlockSamples = c.hostBlockSamples > 0 ? c.hostBlockSamples : c.numSamples;
 
-    // Transport jump: same rule as the processor's (more than a quarter beat off the expected position).
+    // Use the same complete-callback predicate as the processor. It retains the
+    // previous interval's tempo/rate and accepts both boundary steps and ramps.
     bool jumped = false;
 
     if (c.blockStart)
     {
-        if (c.transportValid && lastTransportValid)
-        {
-            const auto samplesPerBeat = 60.0 / juce::jmax (1.0, c.bpm) * c.sampleRate;
-            const auto expected = lastPpq + (double) lastChunkSamples / samplesPerBeat;
-            jumped = std::abs (c.ppq - expected) > 0.25;
-        }
-
-        lastTransportValid = c.transportValid;
-        lastPpq = c.ppq;
-        lastChunkSamples = c.numSamples;
+        healthTransport.prepare (c.sampleRate);
+        jumped = healthTransport.update ({ c.transportValid, c.transportValid, c.ppq,
+                                           juce::jmax (1.0, c.bpm), hostBlockSamples })
+                 == transport::JumpKind::Discontinuity;
     }
 
     health::Observations o;
@@ -99,7 +95,7 @@ void ExplainState::onChunk (const ChunkInfo& c) noexcept
     healthMonitor.update (o);
 
     events::EventRecorder::Chunk rc;
-    rc.numSamples = c.numSamples;
+    rc.numSamples = hostBlockSamples;
     rc.blockStart = c.blockStart;
     rc.transportValid = c.transportValid;
     rc.ppq = c.ppq;

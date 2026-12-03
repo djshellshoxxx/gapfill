@@ -63,6 +63,7 @@ inline constexpr int kRingCapacity = 65536;
 inline constexpr int kRecordCap = 60000;
 inline constexpr std::size_t kMaxFileBytes = 2u * 1024u * 1024u;
 inline constexpr int kMaxParams = 1024;
+inline constexpr int kMaxBlockSamples = 65536;
 
 void toBytes (const Record&, std::uint8_t* out24) noexcept;
 Record fromBytes (const std::uint8_t* in24) noexcept;

@@ -35,9 +35,9 @@ enum class JumpKind { None, Start, Stop, Discontinuity };
 class TransportTracker
 {
 public:
-    /** Called off the processing path with the processor's prepared sample rate
-        (finite, at least 8000 Hz). Preserves callback history: the existing
-        processor clears that only in reset(), including releaseResources(). */
+    /** Sets the prepared sample rate (finite, at least 8000 Hz). This scalar
+        assignment is safe on the owning audio thread and preserves callback
+        history; reset(), including releaseResources(), clears that history. */
     void prepare (double sr) noexcept
     {
         sampleRate = sr;
