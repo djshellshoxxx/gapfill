@@ -26,6 +26,7 @@ namespace
     {
         ReplayData data;
         juce::AudioBuffer<float> audio;
+        std::vector<int> callbackSizes;
         int fills = 0;
     };
 
@@ -67,6 +68,57 @@ namespace
 
         renderOffline (proc, s.audio, blockSize, goldenSampleRate, o);
         rec.stop();
+        s.data = rec.snapshot();
+        s.fills = proc.getFillEngine().getFillsStarted();
+        return s;
+    }
+
+    Session recordHostCallbackSession()
+    {
+        constexpr int preparedBlock = 512;
+        constexpr int sizes[] { 8192, 32, 4096, 64, 2048, 512, 128, 256 };
+        Session s;
+        GapFillAudioProcessor proc;
+        setParams (proc, { { "fill", 70.0f }, { "density", 80.0f } });
+        prepareProcessor (proc, goldenSampleRate, preparedBlock, false);
+        s.audio = drumLoop (goldenSampleRate, goldenBpm, 4);
+
+        auto& rec = proc.getExplainState().recorder;
+        rec.start (stateXmlOf (proc), goldenSampleRate, preparedBlock, "test", 2);
+        TestPlayHead ph;
+        ph.bpm = goldenBpm;
+        proc.setPlayHead (&ph);
+        juce::AudioBuffer<float> work (2, 8192);
+        juce::MidiBuffer midi;
+
+        int position = 0;
+        for (int block = 0; position < s.audio.getNumSamples(); ++block)
+        {
+            const int n = juce::jmin (sizes[block % 8], s.audio.getNumSamples() - position);
+            s.callbackSizes.push_back (n);
+            if (block == 8)
+                setParams (proc, { { "fill", 100.0f }, { "minGap", 40.0f } });
+            if (block == 18)
+            {
+                Command command;
+                command.type = CommandType::Preview;
+                proc.postCommand (command);
+            }
+            if (block == 20)
+                ph.bpm = 120.0;
+            if (block == 40)
+                setParams (proc, { { "density", 20.0f } });
+
+            for (int ch = 0; ch < 2; ++ch)
+                work.copyFrom (ch, 0, s.audio, ch, position, n);
+            juce::AudioBuffer<float> slice (work.getArrayOfWritePointers(), 2, n);
+            proc.processBlock (slice, midi);
+            ph.advance (n, goldenSampleRate);
+            position += n;
+        }
+
+        rec.stop();
+        proc.setPlayHead (nullptr);
         s.data = rec.snapshot();
         s.fills = proc.getFillEngine().getFillsStarted();
         return s;
@@ -281,6 +333,135 @@ GF_TEST (Events, replay_with_variable_block_sizes)
     const auto r = replay (s.data, s.audio);
     GF_EXPECT_MSG (r.ran, r.error);
     GF_EXPECT_MSG (r.firstDivergence < 0, r.divergenceText);
+}
+
+GF_TEST (Events, records_full_host_callbacks_and_replays_variable_oversized_blocks)
+{
+    const auto session = recordHostCallbackSession();
+    ReplayData data;
+    GF_EXPECT (fromFileText (toFileText (session.data), data).wasOk());
+    GF_EXPECT (data.preparedBlockSize == 512);
+    GF_EXPECT (data.numBlocks == (int) session.callbackSizes.size());
+
+    int samples = 0, size = data.preparedBlockSize;
+    size_t next = 0;
+    for (int block = 0; block < data.numBlocks; ++block)
+    {
+        while (next < data.records.size() && data.records[next].block == (std::uint32_t) block)
+        {
+            const auto& record = data.records[next++];
+            if (record.type == (std::uint8_t) RecType::BlockSize)
+                size = (int) record.p0;
+        }
+        GF_EXPECT_MSG (size == session.callbackSizes[(size_t) block],
+                       "host callback length was replaced by an internal chunk at block " + juce::String (block));
+        samples += size;
+    }
+    GF_EXPECT (samples == session.audio.getNumSamples());
+    GF_EXPECT (countType (data, RecType::Command) == 1);
+    GF_EXPECT (countType (data, RecType::ParamChange) >= 3);
+    GF_EXPECT (countType (data, RecType::Transport) == 2); // start and tempo change, no false discontinuities
+    GF_EXPECT (session.fills > 5);
+
+    const auto report = replay (data, session.audio);
+    GF_EXPECT_MSG (report.ran, report.error);
+    GF_EXPECT (report.blocksReplayed == data.numBlocks);
+    GF_EXPECT_MSG (report.firstDivergence < 0, report.divergenceText);
+    GF_EXPECT (report.outcomes == outcomesOf (data));
+}
+
+GF_TEST (Events, replay_never_shrinks_a_host_callback_to_the_prepared_hint)
+{
+    GapFillAudioProcessor proc;
+    ReplayData data;
+    data.initialState = stateXmlOf (proc);
+    data.preparedBlockSize = 512;
+    data.numBlocks = 2;
+    data.records = {
+        { (std::uint8_t) RecType::BlockSize, 0, 0, 0, 0, 8192, 0 },
+        { (std::uint8_t) RecType::BlockSize, 0, 0, 1, 0, 32, 0 }
+    };
+
+    for (const auto& [samples, expectedBlocks] : { std::pair { 8191, 0 }, { 8192, 1 }, { 8223, 1 }, { 8224, 2 } })
+    {
+        juce::AudioBuffer<float> audio (2, samples);
+        audio.clear();
+        const auto report = replay (data, audio);
+        GF_EXPECT_MSG (report.ran, report.error);
+        GF_EXPECT_MSG (report.blocksReplayed == expectedBlocks,
+                       "incorrect callback boundary for " + juce::String (samples) + " supplied samples");
+    }
+}
+
+GF_TEST (Events, replay_validates_callback_storage_bounds_before_processing)
+{
+    GapFillAudioProcessor proc;
+    ReplayData data;
+    data.initialState = stateXmlOf (proc);
+    data.numBlocks = 1;
+    data.preparedBlockSize = 512;
+    data.records = { { (std::uint8_t) RecType::BlockSize, 0, 0, 0, 0, (std::uint32_t) kMaxBlockSamples, 0 } };
+    juce::AudioBuffer<float> audio (2, kMaxBlockSamples);
+    audio.clear();
+
+    const auto valid = replay (data, audio);
+    GF_EXPECT_MSG (valid.ran, valid.error);
+    GF_EXPECT (valid.blocksReplayed == 1);
+
+    for (const std::uint32_t invalid : { 0u, (std::uint32_t) kMaxBlockSamples + 1u, 0xFFFFFFFFu })
+    {
+        data.records[0].p0 = invalid;
+        const auto report = replay (data, audio);
+        GF_EXPECT (! report.ran && report.blocksReplayed == 0);
+        GF_EXPECT (report.error.contains ("invalid host block size"));
+    }
+    data.records[0].p0 = 512;
+    for (const int invalid : { -1, 0, kMaxBlockSamples + 1 })
+    {
+        data.preparedBlockSize = invalid;
+        const auto report = replay (data, audio);
+        GF_EXPECT (! report.ran && report.blocksReplayed == 0);
+        GF_EXPECT (report.error.contains ("invalid prepared block size"));
+    }
+}
+
+GF_TEST (Events, full_host_callbacks_do_not_produce_false_transport_health_warnings)
+{
+    GapFillAudioProcessor proc;
+    prepareProcessor (proc, goldenSampleRate, 512, false);
+    TestPlayHead ph;
+    proc.setPlayHead (&ph);
+    juce::MidiBuffer midi;
+    const auto jump = health::bitOf (health::HealthCode::TransportJump);
+
+    for (int size : { 8192, 32, 4096, 64, 512, 128, 8192, 256 })
+    {
+        juce::AudioBuffer<float> block (2, size);
+        block.clear();
+        proc.processBlock (block, midi);
+        ph.advance (size, goldenSampleRate);
+        GF_EXPECT ((proc.getExplainState().healthMonitor.getMask() & jump) == 0);
+    }
+
+    // The next PPQ belongs to the old callback's tempo, even when BPM changes
+    // sharply at this boundary. Reusing the new tempo would manufacture a seek.
+    juce::AudioBuffer<float> beforeTempoChange (2, 8192);
+    beforeTempoChange.clear();
+    proc.processBlock (beforeTempoChange, midi);
+    ph.advance (8192, goldenSampleRate);
+    ph.bpm = 300.0;
+    juce::AudioBuffer<float> afterTempoChange (2, 32);
+    afterTempoChange.clear();
+    proc.processBlock (afterTempoChange, midi);
+    ph.advance (32, goldenSampleRate);
+    GF_EXPECT ((proc.getExplainState().healthMonitor.getMask() & jump) == 0);
+
+    ph.ppq += 4.0;
+    juce::AudioBuffer<float> afterSeek (2, 512);
+    afterSeek.clear();
+    proc.processBlock (afterSeek, midi);
+    GF_EXPECT ((proc.getExplainState().healthMonitor.getMask() & jump) != 0);
+    proc.setPlayHead (nullptr);
 }
 
 GF_TEST (Events, rejects_oversize_malformed)

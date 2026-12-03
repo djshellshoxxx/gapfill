@@ -62,6 +62,26 @@ ReplayReport replay (const ReplayData& d, const juce::AudioBuffer<float>& audio)
         return report;
     }
 
+    // The preparation size is a host hint, not a ceiling on processBlock.
+    // Validate the bounded recording before allocating replay scratch storage.
+    if (d.preparedBlockSize < 1 || d.preparedBlockSize > kMaxBlockSamples)
+    {
+        report.error = "The recording has an invalid prepared block size";
+        return report;
+    }
+    int maxBlockSamples = d.preparedBlockSize;
+    for (const auto& record : d.records)
+    {
+        if (record.type != (std::uint8_t) RecType::BlockSize)
+            continue;
+        if (record.p0 < 1 || record.p0 > (std::uint32_t) kMaxBlockSamples)
+        {
+            report.error = "The recording contains an invalid host block size";
+            return report;
+        }
+        maxBlockSamples = juce::jmax (maxBlockSamples, (int) record.p0);
+    }
+
     auto proc = std::make_unique<GapFillAudioProcessor>();
 
     if (const auto xml = state::parseUntrustedXml (d.initialState))
@@ -91,7 +111,7 @@ ReplayReport replay (const ReplayData& d, const juce::AudioBuffer<float>& audio)
     recorder.start (d.initialState, d.sampleRate, d.preparedBlockSize, d.pluginVersion, d.stateVersion);
 
     const auto& params = proc->getParameters();
-    juce::AudioBuffer<float> work (2, juce::jmax (1, d.preparedBlockSize));
+    juce::AudioBuffer<float> work (2, maxBlockSamples);
     juce::MidiBuffer midi;
 
     size_t next = 0;
@@ -134,7 +154,7 @@ ReplayReport replay (const ReplayData& d, const juce::AudioBuffer<float>& audio)
                     break;
 
                 case RecType::BlockSize:
-                    blockSize = juce::jlimit (1, d.preparedBlockSize, (int) r.p0);
+                    blockSize = (int) r.p0;
                     break;
 
                 case RecType::Outcome:
@@ -146,7 +166,7 @@ ReplayReport replay (const ReplayData& d, const juce::AudioBuffer<float>& audio)
             }
         }
 
-        if (position + blockSize > audio.getNumSamples())
+        if (blockSize > audio.getNumSamples() - position)
             break;
 
         work.clear();

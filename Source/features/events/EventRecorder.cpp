@@ -555,7 +555,7 @@ juce::Result fromFileText (const juce::String& text, ReplayData& out)
     d.incomplete = xml->getIntAttribute ("incomplete", 0) != 0;
     const auto declared = xml->getIntAttribute ("records", -1);
 
-    if (! (d.sampleRate >= 8000.0 && d.sampleRate <= 384000.0) || d.preparedBlockSize < 1 || d.preparedBlockSize > 65536
+    if (! (d.sampleRate >= 8000.0 && d.sampleRate <= 384000.0) || d.preparedBlockSize < 1 || d.preparedBlockSize > kMaxBlockSamples
          || d.numParams < 0 || d.numParams > kMaxParams || d.numBlocks < 0 || declared < 0 || declared > kRecordCap)
         return juce::Result::fail ("Event file header is invalid");
 
@@ -594,7 +594,7 @@ juce::Result fromFileText (const juce::String& text, ReplayData& out)
              && (r.index >= d.numParams || ! std::isfinite (bitsFloat (r.p0))))
             return juce::Result::fail ("Event file contains an invalid parameter change");
 
-        if (r.type == (std::uint8_t) RecType::BlockSize && (r.p0 < 1 || r.p0 > 65536))
+        if (r.type == (std::uint8_t) RecType::BlockSize && (r.p0 < 1 || r.p0 > (std::uint32_t) kMaxBlockSamples))
             return juce::Result::fail ("Event file contains an invalid block size");
         if (version >= 3 && r.type == (std::uint8_t) RecType::Outcome && r.flags > 3)
             return juce::Result::fail ("Event file contains unknown outcome flags");

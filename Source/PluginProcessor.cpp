@@ -831,6 +831,7 @@ void GapFillAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer,
         // WP3: health codes + event recording observe the chunk (bounded, allocation-free).
         explain::ChunkInfo ci;
         ci.numSamples = numSamples;
+        ci.hostBlockSamples = hostBlockSamples;
         ci.sampleRate = currentSampleRate;
         ci.blockStart = startSample == 0;
         ci.transportValid = engineSettings.transportValid;

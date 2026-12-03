@@ -3545,112 +3545,105 @@
     "english": "Custom",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.494ca78f7374",
-    "line": 1270,
+    "line": 1271,
     "wiring": "pending-sink-review"
   },
   {
     "english": "GAPFILL_STATE",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1341,
+    "line": 1342,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "version",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1342,
+    "line": 1343,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "stateVersion",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1343,
+    "line": 1344,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "program",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1344,
+    "line": 1345,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "editorWidth",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1345,
+    "line": 1346,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "editorHeight",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1346,
+    "line": 1347,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "tooltips",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1347,
+    "line": 1348,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "reducedMotion",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1348,
+    "line": 1349,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "keyboardNavigation",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1349,
+    "line": 1350,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "id",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1388,
+    "line": 1389,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "value",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1401,
+    "line": 1402,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "value",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1406,
+    "line": 1407,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "id",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1475,
+    "line": 1476,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "value",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1477,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "id",
-    "file": "Source/PluginProcessor.cpp",
-    "key": null,
-    "line": 1512,
+    "line": 1478,
     "wiring": "protected-or-nonprose"
   },
   {
@@ -3661,24 +3654,24 @@
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "value",
-    "file": "Source/PluginProcessor.cpp",
-    "key": null,
-    "line": 1519,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "value",
-    "file": "Source/PluginProcessor.cpp",
-    "key": null,
-    "line": 1519,
-    "wiring": "protected-or-nonprose"
-  },
-  {
     "english": "id",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1546,
+    "line": 1514,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "value",
+    "file": "Source/PluginProcessor.cpp",
+    "key": null,
+    "line": 1520,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "value",
+    "file": "Source/PluginProcessor.cpp",
+    "key": null,
+    "line": 1520,
     "wiring": "protected-or-nonprose"
   },
   {
@@ -3689,122 +3682,129 @@
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "value",
+    "english": "id",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1553,
+    "line": 1548,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "value",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1553,
+    "line": 1554,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "value",
+    "file": "Source/PluginProcessor.cpp",
+    "key": null,
+    "line": 1554,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "The selected preset destination is not a writable file.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.2fc673ae06cf",
-    "line": 1578,
+    "line": 1579,
     "wiring": "pending-sink-review"
   },
   {
     "english": "GapFill could not create preset data.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.fc8327ad4a75",
-    "line": 1588,
+    "line": 1589,
     "wiring": "pending-sink-review"
   },
   {
     "english": "GapFill could not write the preset file. Check the folder permissions and available disk space.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.4c3cc02c1899",
-    "line": 1594,
+    "line": 1595,
     "wiring": "pending-sink-review"
   },
   {
     "english": "The selected preset file does not exist.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.09808bbd9e1a",
-    "line": 1607,
+    "line": 1608,
     "wiring": "pending-sink-review"
   },
   {
     "english": "The selected preset file is empty.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.fb498034e025",
-    "line": 1615,
+    "line": 1616,
     "wiring": "pending-sink-review"
   },
   {
     "english": "The selected preset file is too large. GapFill preset files must be 1 MB or smaller.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.8ad083a6ca28",
-    "line": 1621,
+    "line": 1622,
     "wiring": "pending-sink-review"
   },
   {
     "english": "The selected file is not valid GapFill XML.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.19107d4c26a5",
-    "line": 1630,
+    "line": 1631,
     "wiring": "pending-sink-review"
   },
   {
     "english": "The selected file is not a valid GapFill preset or contains invalid parameter values.",
     "file": "Source/PluginProcessor.cpp",
     "key": "s.fd8893569425",
-    "line": 1641,
+    "line": 1642,
     "wiring": "pending-sink-review"
   },
   {
     "english": "GAPFILL_STATE",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1685,
+    "line": 1686,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "program",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1689,
+    "line": 1690,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "editorWidth",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1692,
+    "line": 1693,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "editorHeight",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1693,
+    "line": 1694,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "tooltips",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1694,
+    "line": 1695,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "reducedMotion",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1695,
+    "line": 1696,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "keyboardNavigation",
     "file": "Source/PluginProcessor.cpp",
     "key": null,
-    "line": 1696,
+    "line": 1697,
     "wiring": "protected-or-nonprose"
   },
   {
@@ -19577,66 +19577,80 @@
     "wiring": "pending-sink-review"
   },
   {
+    "english": "The recording has an invalid prepared block size",
+    "file": "Source/features/events/Replay.cpp",
+    "key": "s.d139a51cde65",
+    "line": 69,
+    "wiring": "pending-sink-review"
+  },
+  {
+    "english": "The recording contains an invalid host block size",
+    "file": "Source/features/events/Replay.cpp",
+    "key": "s.b5d6e6d79ddc",
+    "line": 79,
+    "wiring": "pending-sink-review"
+  },
+  {
     "english": "The recording has no readable initial state",
     "file": "Source/features/events/Replay.cpp",
     "key": "s.dbd93120ed63",
-    "line": 75,
+    "line": 95,
     "wiring": "pending-sink-review"
   },
   {
     "english": "The recording contains an invalid command payload",
     "file": "Source/features/events/Replay.cpp",
     "key": "s.83d4f1bc34d6",
-    "line": 120,
+    "line": 140,
     "wiring": "pending-sink-review"
   },
   {
     "english": "(no further gap)",
     "file": "Source/features/events/Replay.cpp",
     "key": "s.83e929ee1ff7",
-    "line": 186,
+    "line": 206,
     "wiring": "pending-sink-review"
   },
   {
     "english": "filled",
     "file": "Source/features/events/Replay.cpp",
     "key": null,
-    "line": 188,
+    "line": 208,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "skipped: ",
     "file": "Source/features/events/Replay.cpp",
     "key": null,
-    "line": 188,
+    "line": 208,
     "wiring": "pending-dynamic-template"
   },
   {
     "english": " at sample ",
     "file": "Source/features/events/Replay.cpp",
     "key": null,
-    "line": 189,
+    "line": 209,
     "wiring": "pending-dynamic-template"
   },
   {
     "english": "Gap ",
     "file": "Source/features/events/Replay.cpp",
     "key": null,
-    "line": 192,
+    "line": 212,
     "wiring": "pending-dynamic-template"
   },
   {
     "english": ": recorded ",
     "file": "Source/features/events/Replay.cpp",
     "key": null,
-    "line": 192,
+    "line": 212,
     "wiring": "pending-dynamic-template"
   },
   {
     "english": ", replay ",
     "file": "Source/features/events/Replay.cpp",
     "key": null,
-    "line": 193,
+    "line": 213,
     "wiring": "pending-dynamic-template"
   },
   {
@@ -19741,196 +19755,196 @@
     "english": "qualityMode",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 145,
+    "line": 141,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Health",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": "s.55898449eb74",
-    "line": 219,
+    "line": 215,
     "wiring": "pending-sink-review"
   },
   {
     "english": "-0123456789",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 229,
+    "line": 225,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "muted",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 238,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "fixitMuted",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 239,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "suggestions",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 240,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "legendCollapsed",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 241,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "timelineExpanded",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 242,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "fixitMuted",
+    "english": "timelineList",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 243,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "suggestions",
+    "english": "zoom",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 244,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "legendCollapsed",
+    "english": "zoom",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 245,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "timelineExpanded",
+    "english": "zoom",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 245,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "zoom",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 245,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "zoom",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 246,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "timelineList",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 247,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "zoom",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 248,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "zoom",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 249,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "zoom",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 249,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "zoom",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 249,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "zoom",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 250,
-    "wiring": "protected-or-nonprose"
-  },
-  {
     "english": "muted",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 252,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "fixitMuted",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 254,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "suggestions",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 255,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "legendCollapsed",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 256,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "fixitMuted",
+    "english": "zoom",
+    "file": "Source/features/explain/ExplainState.cpp",
+    "key": null,
+    "line": 257,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "timelineExpanded",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 258,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "suggestions",
+    "english": "timelineList",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
     "line": 259,
     "wiring": "protected-or-nonprose"
   },
   {
-    "english": "legendCollapsed",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 260,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "zoom",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 261,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "timelineExpanded",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 262,
-    "wiring": "protected-or-nonprose"
-  },
-  {
-    "english": "timelineList",
-    "file": "Source/features/explain/ExplainState.cpp",
-    "key": null,
-    "line": 263,
-    "wiring": "protected-or-nonprose"
-  },
-  {
     "english": "muted",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 281,
+    "line": 277,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "fixitMuted",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 282,
+    "line": 278,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "suggestions",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 283,
+    "line": 279,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "legendCollapsed",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 284,
+    "line": 280,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "zoom",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 285,
+    "line": 281,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "timelineExpanded",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 287,
+    "line": 283,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "timelineList",
     "file": "Source/features/explain/ExplainState.cpp",
     "key": null,
-    "line": 289,
+    "line": 285,
     "wiring": "protected-or-nonprose"
   },
   {
@@ -19966,6 +19980,13 @@
     "file": "Source/features/explain/ExplainState.h",
     "key": null,
     "line": 19,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "../transport/TransportTracker.h",
+    "file": "Source/features/explain/ExplainState.h",
+    "key": null,
+    "line": 20,
     "wiring": "protected-or-nonprose"
   },
   {

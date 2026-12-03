@@ -17,6 +17,7 @@
 #include "../health/Health.h"
 #include "../telemetry/Telemetry.h"
 #include "../timeline/Model.h"
+#include "../transport/TransportTracker.h"
 
 #include <juce_data_structures/juce_data_structures.h>
 
@@ -36,6 +37,7 @@ namespace explain
 struct ChunkInfo
 {
     int numSamples = 0;
+    int hostBlockSamples = 0;           ///< complete callback length; 0 means an unsplit numSamples callback
     double sampleRate = 48000.0;
     bool blockStart = true;             ///< first chunk of a host block
     bool transportValid = false;
@@ -131,10 +133,8 @@ private:
     GapFillAudioProcessor* owner = nullptr;
     juce::AudioProcessorValueTreeState* apvts = nullptr;
 
-    // audio-thread-only transport memory for jump detection
-    bool lastTransportValid = false;
-    double lastPpq = 0.0;
-    int lastChunkSamples = 0;
+    // audio-thread-only diagnostic history; shares the processor's pure predicate
+    transport::TransportTracker healthTransport;
     std::uint32_t lastDropped = 0;
     std::uint32_t lastOverruns = 0;
 
