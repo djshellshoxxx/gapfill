@@ -30,14 +30,14 @@ below weakens a validator (see `07-QA-AND-RELEASE.md` and `docs/VALIDATION.md`).
 ```
 changes ──┐                                   ┌─> build-linux-x64   (VST3 CLAP Standalone; pluginval, clap-validator, smoke)
 preflight ┴─> unit-tests (Linux, FULL suite) ─┼─> build-windows-x64 (VST3 CLAP Standalone; smoke tests, pluginval, clap-validator, smoke)
-                                              ├─> build-macos arm64 / x86_64 (VST3 AU CLAP Standalone; smoke tests, pluginval, auval, clap-validator, smoke)
+                                              ├─> build-macos arm64 / x86_64 (VST3 AU CLAP Standalone; smoke tests, pluginval, auval, clap-validator, smoke; push/dispatch only)
                                               └─> ci-gate (the one check to require in branch protection)
 ```
 
 | Job | Does | Does NOT |
 |---|---|---|
 | `changes` | `tools/ci_detect_native_changes.sh`: docs-only diff (`docs/`, `*.md`, `LICENSE`, `.gitignore`) => `native=false` | - |
-| `preflight` | `validate_repo.py`, `test_validate_repo.py`, `test_package_release.sh` (Win/Linux/mac fixtures), `test_ci_helpers.sh`, workflow YAML parse, `bash -n` on every script | build anything |
+| `preflight` | `validate_repo.py`, `test_validate_repo.py`, `test_package_release.sh` (Win/Linux/mac fixtures), `test_ci_helpers.sh`, `test_dev_build.sh` (build-target.sh mode/JOBS/target selection on a mock cmake), workflow YAML parse, `bash -n` on every script | build anything |
 | `unit-tests` | builds `GapFillTests` only; runs the **whole** suite (DSP, golden, state fixtures, Combinatorial) once; uploads `unit-test-results` | build plugin formats |
 | `build-*` | build the shipping formats for one platform, validate those exact binaries, upload a named artifact | run the full suite |
 
@@ -57,6 +57,14 @@ skipped, `ci-gate` is green. A workflow-level `paths-ignore` is deliberately not
 used: it would leave required checks pending forever. `workflow_dispatch` always
 builds natively, which is also how you get artifacts for a docs-only commit you
 want to release.
+
+macOS on pull requests: `build-macos` is skipped for `pull_request` events and runs on
+pushes to `master` / `integration/**` and on `workflow_dispatch` (measured on run 41530807124:
+the x86_64 build step alone took 28 min and was the critical path of a 53 min run). `ci-gate`
+ignores the skipped macOS result only for pull requests. Release (`release-beta.yml`) takes its
+artifacts from the push or dispatch run of the tagged commit, which always includes macOS, and
+refuses to publish when any platform artifact is missing. Build parallelism is explicit
+(`--parallel`: Linux `nproc`, Windows 4, macOS 3 arm64 / 4 x86_64, about one job per 2 GB RAM).
 
 Concurrency: PR runs are keyed by PR number and cancel superseded runs. Pushes
 and manual runs are keyed by SHA and never cancelled, so a release candidate's
@@ -82,9 +90,9 @@ Rust toolchain itself (preinstalled on runners).
 ## 3. Cutting a beta (`.github/workflows/release-beta.yml`)
 
 1. Bump `project(GapFill VERSION ...)` / `GAPFILL_RELEASE_STAGE` in `CMakeLists.txt` if needed and merge to `master`.
-2. Make sure CI is green on the exact commit you will release. If that commit was docs-only (native jobs skipped), run the **CI** workflow manually on it first.
+2. Make sure CI, including full assurance, is green on the exact commit you will release. Run the **CI** workflow manually with `full_assurance=true` when needed; a successful ordinary PR/dispatch run does not qualify. Pushes to `integration/**` run full assurance automatically.
 3. Actions > **Release beta** > Run workflow on `master`; inputs: `tag` (e.g. `v0.0.2-beta1`, must equal `v<CMake version>-<stage><N>`) and optionally `source_run_id`.
-4. `verify` refuses unless: tag format/CMake match, tag and release do not exist, the CI run concluded `success`, its head SHA equals the dispatched SHA, and all four platform artifacts plus `unit-test-results` are unexpired.
+4. `verify` refuses unless: tag format/CMake match, tag and release do not exist, the CI run concluded `success`, its head SHA equals the dispatched SHA, every required native/sanitizer/performance-soak assurance job passed in that same run, and all four platform artifacts plus `unit-test-results` are unexpired. If the default latest successful run lacks full assurance, supply the qualified `source_run_id` explicitly.
 5. `package-desktop` (Linux runner, NSIS) rebuilds build-tree layouts from the artifacts (`tools/release_stage_artifacts.sh`, which also checks PE/ELF x86-64 headers) and runs `packaging/package_release.sh`: Windows installer, portable/VST3/CLAP zips, Linux portable/VST3/CLAP zips. `package-macos` runs `packaging/package_macos.sh` per arch: lipo and `codesign --verify` re-checks, then `GapFill-<ver>-macOS-<arch>.zip` (VST3, AU, CLAP, Standalone, INSTALL.txt).
 6. `publish` writes one `GapFill-<ver>-SHA256SUMS.txt`, creates the GitHub release with `prerelease=true`, `draft=false`, `--latest=false` targeting the verified SHA, then downloads it back and re-checks every checksum.
 

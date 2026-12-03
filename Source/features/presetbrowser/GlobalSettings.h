@@ -31,14 +31,16 @@ public:
     explicit GlobalSettings (const juce::File& file);
     ~GlobalSettings();
 
-    /** The process-wide instance (created on first use at `defaultFile()`). */
+    /** The shared instance while anything holds it (created on demand at `defaultFile()`).
+        Not process-lifetime: it is destroyed (and flushed) when the last holder releases it,
+        so no JUCE timer outlives plugin unload. Hold the returned pointer while you use it. */
     static std::shared_ptr<GlobalSettings> shared();
 
     /** `GAPFILL_SETTINGS_FILE` if set, else the per-user file. Unit-test builds
         default to a file in the temp directory so tests never touch real settings. */
     static juce::File defaultFile();
 
-    /** Replaces the shared instance (tests). Existing shared_ptr holders keep the old one. */
+    /** Makes later instances use `file` (tests). Existing shared_ptr holders keep the old one. */
     static void useFileForTests (const juce::File&);
 
     //--- state ------------------------------------------------------------------
@@ -57,6 +59,8 @@ public:
     void setInt (const juce::String& key, int value);
     bool getBool (const juce::String& key, bool fallback) const;
     void setBool (const juce::String& key, bool value);
+    juce::String getString (const juce::String& key, const juce::String& fallback) const;
+    void setString (const juce::String& key, const juce::String& value);
 
     //--- favourites (U-4 / F-S11) -----------------------------------------------
     juce::StringArray getFavourites() const;
@@ -70,6 +74,7 @@ public:
     static constexpr const char* keyContrast    = "contrast";         // F-D04: 0 standard, 1 high, 2 dim
     static constexpr const char* keyControlSize = "controlSize";      // F-D04: 0 standard, 1 large
     static constexpr const char* keyFocusRing   = "focusRingPx";      // F-D04: 2 or 3
+    static constexpr const char* keyLanguage    = "language";         // F-P04: catalog code, default en
 
     /** Writes pending changes now (also done by the destructor). */
     void flush();
