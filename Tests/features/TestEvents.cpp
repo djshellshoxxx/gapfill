@@ -2,11 +2,15 @@
 
 #include "../support/AllocGuard.h"
 #include "../support/TestRig.h"
+#include "../support/ScopedTestThread.h"
+#include "../support/TestSync.h"
 
+#include "features/events/Diagnostics.h"
 #include "features/events/EventRecorder.h"
 #include "features/events/Replay.h"
 
 #include <thread>
+#include <chrono>
 
 using namespace gapfill;
 using namespace gapfill::events;
@@ -155,6 +159,51 @@ GF_TEST (Events, record_layout_is_24_bytes_and_serialises_little_endian)
     const auto back = fromBytes (bytes);
     GF_EXPECT (back.type == 5 && back.flags == 1 && back.index == 0x0A0B && back.block == 0x01020304
                && back.pos == -2 && back.p0 == 0xAABBCCDD && back.p1 == 7);
+}
+
+GF_TEST (Events, busy_save_preserves_existing_file_until_the_final_writer_returns)
+{
+    GapFillAudioProcessor processor;
+    auto& recorder = processor.getExplainState().recorder;
+    GF_EXPECT (recorder.start ("<s/>", 48000.0, 512, "test", 2));
+    struct PausedWriter
+    {
+        TestSemaphore entered, resume;
+        static void pause (void* context)
+        {
+            auto& self = *static_cast<PausedWriter*> (context);
+            self.entered.release();
+            self.resume.acquire();
+        }
+    } paused;
+    recorder.setBeforeWriteForTests (&PausedWriter::pause, &paused);
+    Command command;
+    command.type = CommandType::LockRecipe;
+    command.recipe.algo = 3;
+    command.extras.harmonic = { 1, harmonic::psola::Outcome::Used, 3, 2, 220.0f, 0.9f };
+    juce::TemporaryFile temporary (".gfevents");
+    const auto& file = temporary.getFile();
+    GF_EXPECT (file.replaceWithText ("existing file"));
+    ScopedTestThread audio ([&] (ScopedTestThread::StopToken) { recorder.onCommand (command); });
+    const bool entered = paused.entered.try_acquire_for (std::chrono::seconds (5));
+
+    const auto busy = saveRecording (processor, file);
+    const auto restartBusy = startRecording (processor);
+    const auto whileBusy = file.loadFileAsString();
+    paused.resume.release();
+    audio.join();
+    recorder.setBeforeWriteForTests (nullptr, nullptr);
+
+    GF_EXPECT (entered && busy.failed());
+    GF_EXPECT (restartBusy.failed() && restartBusy.getErrorMessage().contains ("Try recording again"));
+    GF_EXPECT (busy.getErrorMessage().contains ("Try saving again"));
+    GF_EXPECT (whileBusy == "existing file");
+    GF_EXPECT (saveRecording (processor, file).wasOk());
+    ReplayData saved;
+    GF_EXPECT (loadFromFile (file, saved).wasOk());
+    Command restored;
+    GF_EXPECT (saved.records.size() == 5 && commandAt (saved, 0, restored));
+    GF_EXPECT (restored.extras == command.extras);
 }
 
 GF_TEST (Events, record_off_zero_cost)

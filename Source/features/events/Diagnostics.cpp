@@ -41,7 +41,7 @@ juce::Result startRecording (GapFillAudioProcessor& proc)
 
     if (! rec.start (currentStateXml (proc), proc.getExplainState().sampleRate.load(),
                      juce::jmax (16, proc.getBlockSize()), GAPFILL_VERSION, state::kStateVersion))
-        return juce::Result::fail ("Could not start the recording");
+        return juce::Result::fail ("The previous recording is finishing. Try recording again.");
 
     return juce::Result::ok();
 }
@@ -83,7 +83,10 @@ juce::String describeRecording (GapFillAudioProcessor& proc)
 juce::Result saveRecording (GapFillAudioProcessor& proc, const juce::File& file)
 {
     stopRecording (proc);
-    return saveToFile (proc.getExplainState().recorder.snapshot(), file);
+    ReplayData recording;
+    if (! proc.getExplainState().recorder.tryStoppedSnapshot (recording))
+        return juce::Result::fail ("Recording is finishing. Try saving again.");
+    return saveToFile (recording, file);
 }
 
 } // namespace gapfill::events

@@ -233,7 +233,19 @@ void DetailsPanel::rebuild()
     r->addText (events::kPrivacyNote, colours::textMuted, 10.5f);
 
     std::vector<std::pair<juce::String, std::function<void()>>> buttons;
-    buttons.push_back ({ events::isRecording (proc) ? "STOP" : "RECORD", [this] { events::toggleRecording (proc); rebuild(); } });
+    buttons.push_back ({ events::isRecording (proc) ? "STOP" : "RECORD", [this]
+    {
+        if (events::isRecording (proc))
+            events::stopRecording (proc);
+        else
+        {
+            const auto result = events::startRecording (proc);
+            if (result.failed())
+                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
+                    i18n::text ("Could not start recording"), i18n::errorText (result.getErrorMessage()));
+        }
+        rebuild();
+    } });
     buttons.push_back ({ "SAVE...", [this]
     {
         events::stopRecording (proc);

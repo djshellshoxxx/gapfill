@@ -90,7 +90,7 @@ jobs:
             xvfb-run -a -s "-screen 0 6000x4000x24" python3 tools/qa/x11_test_session.py python tools/qa/nightly_run.py "${common[@]}" --label full --min-tests 100
           else
             status=0
-            for filter in Queues Audition Capture Export EditorLifecycle thread_exits_on_session_destruction concurrent_audio_thread_with_editor_cycles_state_loads_and_fuzz two_coop_instances_on_two_audio_threads_while_the_group_is_reconfigured; do
+            for filter in Queues Audition Capture Export EventRecorderLifecycle EditorLifecycle thread_exits_on_session_destruction concurrent_audio_thread_with_editor_cycles_state_loads_and_fuzz two_coop_instances_on_two_audio_threads_while_the_group_is_reconfigured; do
               xvfb-run -a -s "-screen 0 6000x4000x24" python3 tools/qa/x11_test_session.py python tools/qa/nightly_run.py "${common[@]}" --label "$filter" --filter "$filter" || status=1
             done
             exit "$status"

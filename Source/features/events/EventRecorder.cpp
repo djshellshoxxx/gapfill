@@ -256,6 +256,10 @@ bool EventRecorder::start (const juce::String& initialStateXml, double sampleRat
     if (isRecording())
         return false;
 
+    WriterClaim claim (writerClaimed);
+    if (! claim || isRecording())
+        return false;
+
     ring->fifo.reset();
     store.clear();
     store.reserve ((size_t) kRecordCap);
@@ -284,13 +288,17 @@ bool EventRecorder::start (const juce::String& initialStateXml, double sampleRat
     blockIndex.store (0, std::memory_order_relaxed);
     formatVersion.store (1, std::memory_order_relaxed);
     full.store (false, std::memory_order_relaxed);
-    active.store (true, std::memory_order_release);
+    // Setup belongs to the single message-thread controller. Make ownership
+    // available before activation so the first admitted hook can claim it.
+    const auto nextSession = (session.load (std::memory_order_relaxed) + 2) | kActive;
+    claim.release();
+    session.store (nextSession, std::memory_order_release);
     return true;
 }
 
 void EventRecorder::stop() noexcept
 {
-    active.store (false, std::memory_order_release);
+    session.fetch_and (~kActive, std::memory_order_release);
 }
 
 void EventRecorder::drain()
@@ -332,6 +340,19 @@ ReplayData EventRecorder::snapshot()
     return d;
 }
 
+bool EventRecorder::tryStoppedSnapshot (ReplayData& output)
+{
+    if (isRecording())
+        return false;
+
+    WriterClaim claim (writerClaimed);
+    if (! claim || isRecording())
+        return false;
+
+    output = snapshot();
+    return true;
+}
+
 //==============================================================================
 void EventRecorder::push (const Record& r) noexcept
 {
@@ -343,7 +364,7 @@ void EventRecorder::push (const Record* records, int count) noexcept
     if (produced.load (std::memory_order_relaxed) + (std::uint32_t) count > (std::uint32_t) kRecordCap)
     {
         full.store (true, std::memory_order_relaxed);
-        active.store (false, std::memory_order_relaxed);
+        session.fetch_and (~kActive, std::memory_order_relaxed);
         return;
     }
 
@@ -352,17 +373,32 @@ void EventRecorder::push (const Record* records, int count) noexcept
     else
     {
         full.store (true, std::memory_order_relaxed);
-        active.store (false, std::memory_order_relaxed);
+        session.fetch_and (~kActive, std::memory_order_relaxed);
     }
 }
 
 void EventRecorder::onChunk (const Chunk& c) noexcept
 {
-    if (! active.load (std::memory_order_relaxed))
+    const auto observedSession = session.load (std::memory_order_acquire);
+    if ((observedSession & kActive) == 0)
         return;
 
     if (! c.blockStart)
         return;      // parameters and transport are sampled once per host block
+
+   #ifdef GAPFILL_UNIT_TESTS
+    if (beforeClaimForTests != nullptr)
+        beforeClaimForTests (claimContextForTests);
+   #endif
+
+    WriterClaim claim (writerClaimed);
+    if (! claim || session.load (std::memory_order_acquire) != observedSession)
+        return;
+
+   #ifdef GAPFILL_UNIT_TESTS
+    if (beforeWriteForTests != nullptr)
+        beforeWriteForTests (writeContextForTests);
+   #endif
 
     const auto block = blockIndex.load (std::memory_order_relaxed);
     blockIndex.store (block + 1, std::memory_order_relaxed);
@@ -429,8 +465,23 @@ void EventRecorder::onChunk (const Chunk& c) noexcept
 
 void EventRecorder::onCommand (const Command& cmd) noexcept
 {
-    if (! active.load (std::memory_order_relaxed))
+    const auto observedSession = session.load (std::memory_order_acquire);
+    if ((observedSession & kActive) == 0)
         return;
+
+   #ifdef GAPFILL_UNIT_TESTS
+    if (beforeClaimForTests != nullptr)
+        beforeClaimForTests (claimContextForTests);
+   #endif
+
+    WriterClaim claim (writerClaimed);
+    if (! claim || session.load (std::memory_order_acquire) != observedSession)
+        return;
+
+   #ifdef GAPFILL_UNIT_TESTS
+    if (beforeWriteForTests != nullptr)
+        beforeWriteForTests (writeContextForTests);
+   #endif
 
     Record records[5];
     auto& r = records[0];
@@ -469,8 +520,23 @@ void EventRecorder::onCommand (const Command& cmd) noexcept
 
 void EventRecorder::onFillEvent (const FillEvent& e) noexcept
 {
-    if (! isGapOutcome (e.type) || ! active.load (std::memory_order_relaxed))
+    const auto observedSession = session.load (std::memory_order_acquire);
+    if (! isGapOutcome (e.type) || (observedSession & kActive) == 0)
         return;
+
+   #ifdef GAPFILL_UNIT_TESTS
+    if (beforeClaimForTests != nullptr)
+        beforeClaimForTests (claimContextForTests);
+   #endif
+
+    WriterClaim claim (writerClaimed);
+    if (! claim || session.load (std::memory_order_acquire) != observedSession)
+        return;
+
+   #ifdef GAPFILL_UNIT_TESTS
+    if (beforeWriteForTests != nullptr)
+        beforeWriteForTests (writeContextForTests);
+   #endif
 
     const auto b = blockIndex.load (std::memory_order_relaxed);
 

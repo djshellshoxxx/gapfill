@@ -12,7 +12,11 @@
 // store. Parameter edits are sampled on the audio thread at each block start (a
 // diff against the last seen values), which is block-exact and avoids a second
 // producer (host automation may call listeners on either thread). While not
-// recording, every hook costs one relaxed atomic load.
+// recording, every hook costs one atomic load. A nonblocking ownership claim
+// protects start/reset against an already-entered writer. Hooks make one claim
+// attempt and never wait; start refuses until a stopped writer has returned.
+// The active bit and generation share one atomic token, so a hook admitted to
+// an old session cannot publish after a stop/restart boundary.
 
 #include "../../dsp/EngineEvents.h"
 
@@ -103,6 +107,11 @@ juce::Result loadFromFile (const juce::File&, ReplayData& out);
 //==============================================================================
 class EventRecorder : public FillEventTap
 {
+    static_assert (std::atomic<bool>::is_always_lock_free,
+                   "EventRecorder ownership must be lock-free on the audio thread");
+    static_assert (std::atomic<std::uint64_t>::is_always_lock_free,
+                   "EventRecorder session publication must be lock-free on the audio thread");
+
 public:
     EventRecorder();
     ~EventRecorder() override;
@@ -113,12 +122,15 @@ public:
     int getNumParameters() const noexcept   { return (int) params.size(); }
 
     //--- message thread ------------------------------------------------------
-    /** Begins a recording. Returns false while one is running. */
+    /** Begins a recording. Returns false while running or a stopped writer is
+        finishing; retry later. The single message-thread controller owns setup. */
     bool start (const juce::String& initialStateXml, double sampleRate, int preparedBlockSize,
                 const juce::String& pluginVersion, int stateVersion);
+    /** Stops admitting writers immediately. An already-entered writer finishes
+        its bounded publication; use tryStoppedSnapshot() before saving. */
     void stop() noexcept;
 
-    bool isRecording() const noexcept       { return active.load (std::memory_order_relaxed); }
+    bool isRecording() const noexcept       { return (session.load (std::memory_order_relaxed) & kActive) != 0; }
     bool isFull() const noexcept            { return full.load (std::memory_order_relaxed); }
 
     /** Moves records from the audio ring into the store. Timer / save / stop. */
@@ -127,8 +139,13 @@ public:
     int getNumRecords() const noexcept      { return (int) store.size(); }
     std::size_t getEstimatedFileBytes() const noexcept;
 
-    /** Drains and returns everything recorded so far. */
+    /** Live preview of the published prefix; an in-flight writer may add records. */
     ReplayData snapshot();
+
+    /** Message thread. After stop(), drains and copies the complete recording
+        only when its last writer has returned. False leaves output unchanged;
+        no thread waits, and the caller may retry on a later message-thread turn. */
+    bool tryStoppedSnapshot (ReplayData& output);
 
     //--- audio thread --------------------------------------------------------
     struct Chunk
@@ -147,7 +164,51 @@ public:
     bool wantsAll() const noexcept override   { return isRecording(); }
     void onFillEvent (const FillEvent&) noexcept override;
 
+   #ifdef GAPFILL_UNIT_TESTS
+    /** Install before starting the audio worker; unchanged until that worker joins. */
+    void setBeforeWriteForTests (void (*callback) (void*), void* context) noexcept
+    {
+        beforeWriteForTests = callback;
+        writeContextForTests = context;
+    }
+
+    void setBeforeClaimForTests (void (*callback) (void*), void* context) noexcept
+    {
+        beforeClaimForTests = callback;
+        claimContextForTests = context;
+    }
+   #endif
+
 private:
+    class WriterClaim
+    {
+    public:
+        explicit WriterClaim (std::atomic<bool>& owner) noexcept : claimed (owner)
+        {
+            bool expected = false;
+            ownsWriter = claimed.compare_exchange_strong (expected, true, std::memory_order_acquire);
+        }
+
+        ~WriterClaim() { release(); }
+
+        void release() noexcept
+        {
+            if (ownsWriter)
+            {
+                ownsWriter = false;
+                claimed.store (false, std::memory_order_release);
+            }
+        }
+
+        explicit operator bool() const noexcept { return ownsWriter; }
+        WriterClaim (const WriterClaim&) = delete;
+        WriterClaim& operator= (const WriterClaim&) = delete;
+
+    private:
+        std::atomic<bool>& claimed;
+        bool ownsWriter = false;
+    };
+
     void push (const Record&) noexcept;
     void push (const Record*, int count) noexcept;
 
@@ -158,8 +219,10 @@ private:
     std::vector<std::atomic<float>*> params;
     std::vector<float> lastParam;                     // audio thread while recording
 
-    std::atomic<bool> active { false };
+    static constexpr std::uint64_t kActive = 1;
+    std::atomic<std::uint64_t> session { 0 };          // low bit active; upper bits recording generation
     std::atomic<bool> full { false };
+    std::atomic<bool> writerClaimed { false };
     std::atomic<std::uint32_t> produced { 0 };
     std::atomic<std::uint32_t> blockIndex { 0 };
     std::atomic<int> formatVersion { 1 };
@@ -175,6 +238,13 @@ private:
     juce::String headerState, headerVersion;
     int headerStateVersion = 0, headerBlock = 512;
     double headerRate = 48000.0;
+
+   #ifdef GAPFILL_UNIT_TESTS
+    void (*beforeWriteForTests) (void*) = nullptr;
+    void* writeContextForTests = nullptr;
+    void (*beforeClaimForTests) (void*) = nullptr;
+    void* claimContextForTests = nullptr;
+   #endif
 };
 
 } // namespace gapfill::events

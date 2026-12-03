@@ -19108,9 +19108,9 @@
     "wiring": "pending-sink-review"
   },
   {
-    "english": "Could not start the recording",
+    "english": "The previous recording is finishing. Try recording again.",
     "file": "Source/features/events/Diagnostics.cpp",
-    "key": "s.a548ffcef458",
+    "key": "s.1c6dceb0425c",
     "line": 44,
     "wiring": "pending-sink-review"
   },
@@ -19185,6 +19185,13 @@
     "wiring": "pending-sink-review"
   },
   {
+    "english": "Recording is finishing. Try saving again.",
+    "file": "Source/features/events/Diagnostics.cpp",
+    "key": "s.43f2e856a8a4",
+    "line": 88,
+    "wiring": "pending-sink-review"
+  },
+  {
     "english": "EventRecorder.h",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
@@ -19202,329 +19209,343 @@
     "english": "GapFillEvents",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 509,
+    "line": 575,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "format",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 510,
+    "line": 576,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "pluginVersion",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 511,
+    "line": 577,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "stateVersion",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 512,
+    "line": 578,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "sampleRate",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 513,
+    "line": 579,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "blockSize",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 514,
+    "line": 580,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "params",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 515,
+    "line": 581,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "blocks",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 516,
+    "line": 582,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "records",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 517,
+    "line": 583,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "incomplete",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 518,
+    "line": 584,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "State",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 520,
+    "line": 586,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Records",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 528,
+    "line": 594,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "File is larger than 2 MiB",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.2ea7d9dd5144",
-    "line": 536,
+    "line": 602,
     "wiring": "pending-sink-review"
   },
   {
     "english": "GapFillEvents",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 540,
+    "line": 606,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Not a GapFill event file",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.66bc57282cd8",
-    "line": 541,
+    "line": 607,
     "wiring": "pending-sink-review"
   },
   {
     "english": "format",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 543,
+    "line": 609,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Unsupported event file format",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.79b21f2fe37e",
-    "line": 545,
+    "line": 611,
     "wiring": "pending-sink-review"
   },
   {
     "english": "pluginVersion",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 549,
+    "line": 615,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "stateVersion",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 550,
+    "line": 616,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "sampleRate",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 551,
+    "line": 617,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "blockSize",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 552,
+    "line": 618,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "params",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 553,
+    "line": 619,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "blocks",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 554,
+    "line": 620,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "incomplete",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 555,
+    "line": 621,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "records",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 556,
+    "line": 622,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Event file header is invalid",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.9617db58570d",
-    "line": 560,
+    "line": 626,
     "wiring": "pending-sink-review"
   },
   {
     "english": "State",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 562,
+    "line": 628,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Records",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": null,
-    "line": 563,
+    "line": 629,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Event file is missing a section",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.0df1ae8e57d7",
-    "line": 566,
+    "line": 632,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event records are not valid base64",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.3f6226e47b32",
-    "line": 573,
+    "line": 639,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event record count does not match the data",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.654eea2f2d81",
-    "line": 576,
+    "line": 642,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an unknown record type",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.aa9deef939f8",
-    "line": 588,
+    "line": 654,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event records are out of order",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.393818f56dc8",
-    "line": 591,
+    "line": 657,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an invalid parameter change",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.86df8e3ccb6d",
-    "line": 595,
+    "line": 661,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an invalid block size",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.52969e279daa",
-    "line": 598,
+    "line": 664,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains unknown outcome flags",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.ef3143592961",
-    "line": 600,
+    "line": 666,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an unknown command",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.a518ca44706d",
-    "line": 604,
+    "line": 670,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an invalid command payload",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.b64f023c0395",
-    "line": 618,
+    "line": 684,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an orphan recipe payload",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.8f6e6a4347ac",
-    "line": 625,
+    "line": 691,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an invalid outcome payload",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.ceef66983b74",
-    "line": 631,
+    "line": 697,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains an orphan outcome payload",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.e67d1d7f213b",
-    "line": 637,
+    "line": 703,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event file contains orphan recipe extras",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.2420910a5d6c",
-    "line": 639,
+    "line": 705,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Event records run past the recorded block count",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.093439cfb47d",
-    "line": 643,
+    "line": 709,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Recording is larger than 2 MiB",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.bd5029e0c566",
-    "line": 654,
+    "line": 720,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Could not write the file",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.7b9a75f71260",
-    "line": 656,
+    "line": 722,
     "wiring": "pending-sink-review"
   },
   {
     "english": "File is missing or larger than 2 MiB",
     "file": "Source/features/events/EventRecorder.cpp",
     "key": "s.9efd96851785",
-    "line": 662,
+    "line": 728,
     "wiring": "pending-sink-review"
   },
   {
     "english": "../../dsp/EngineEvents.h",
     "file": "Source/features/events/EventRecorder.h",
     "key": null,
-    "line": 17,
+    "line": 21,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "EventRecorder ownership must be lock-free on the audio thread",
+    "file": "Source/features/events/EventRecorder.h",
+    "key": null,
+    "line": 111,
+    "wiring": "protected-or-nonprose"
+  },
+  {
+    "english": "EventRecorder session publication must be lock-free on the audio thread",
+    "file": "Source/features/events/EventRecorder.h",
+    "key": null,
+    "line": 113,
     "wiring": "protected-or-nonprose"
   },
   {
@@ -27529,220 +27550,227 @@
     "wiring": "pending-sink-review"
   },
   {
+    "english": "Could not start recording",
+    "file": "Source/features/health/Gui.cpp",
+    "key": "s.290853e808af",
+    "line": 245,
+    "wiring": "explicit-translation"
+  },
+  {
     "english": "SAVE...",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.42bb8001984c",
-    "line": 237,
+    "line": 249,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Save GapFill event recording",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.5ce110e7a6b1",
-    "line": 240,
+    "line": 252,
     "wiring": "explicit-translation"
   },
   {
     "english": "gapfill-session.gfevents",
     "file": "Source/features/health/Gui.cpp",
     "key": null,
-    "line": 242,
+    "line": 254,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "*.gfevents",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.b0c7630ef152",
-    "line": 242,
+    "line": 254,
     "wiring": "pending-sink-review"
   },
   {
     "english": "gfevents",
     "file": "Source/features/health/Gui.cpp",
     "key": null,
-    "line": 253,
+    "line": 265,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Could not save recording",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.fe3cdbf1772d",
-    "line": 256,
+    "line": 268,
     "wiring": "explicit-translation"
   },
   {
     "english": "OPEN REPLAY...",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.0b7441e32f18",
-    "line": 265,
+    "line": 277,
     "wiring": "pending-sink-review"
   },
   {
     "english": "Open a GapFill event recording",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.bf8b989a8929",
-    "line": 267,
+    "line": 279,
     "wiring": "explicit-translation"
   },
   {
     "english": "*.gfevents",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.b0c7630ef152",
-    "line": 268,
+    "line": 280,
     "wiring": "pending-sink-review"
   },
   {
     "english": "",
     "file": "Source/features/health/Gui.cpp",
     "key": null,
-    "line": 274,
+    "line": 286,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "Could not open the recording: {0}",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.c8a62fc16388",
-    "line": 283,
+    "line": 295,
     "wiring": "explicit-translation"
   },
   {
     "english": "Replayed {0} blocks with built-in test audio.\nRecorded gaps: {1}, replayed gaps: {2}.\n{3}",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.b729db579905",
-    "line": 289,
+    "line": 301,
     "wiring": "explicit-translation"
   },
   {
     "english": "The outcomes are identical.",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.fab6cc7a40a2",
-    "line": 291,
+    "line": 303,
     "wiring": "explicit-translation"
   },
   {
     "english": "First difference: {0}",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.648552185c51",
-    "line": 292,
+    "line": 304,
     "wiring": "explicit-translation"
   },
   {
     "english": "Replay",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.c8dae6371b33",
-    "line": 295,
+    "line": 307,
     "wiring": "explicit-translation"
   },
   {
     "english": "Status",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.920e413c7d41",
-    "line": 334,
+    "line": 346,
     "wiring": "component-adapter"
   },
   {
     "english": "Shows the most important status message. Click for details.",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.4bc323a5bcb0",
-    "line": 335,
+    "line": 347,
     "wiring": "component-adapter"
   },
   {
     "english": "Status details: health, suggestions, why gaps were skipped, latency and CPU, diagnostics",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.99a1ccb7f9d3",
-    "line": 337,
+    "line": 349,
     "wiring": "component-adapter"
   },
   {
     "english": "Not now",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.a0e63d7c7125",
-    "line": 352,
+    "line": 364,
     "wiring": "component-adapter"
   },
   {
     "english": "Dismiss suggestion",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.ae5e3911d51a",
-    "line": 353,
+    "line": 365,
     "wiring": "component-adapter"
   },
   {
     "english": "Restore the previous values",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.7b4280a69779",
-    "line": 355,
+    "line": 367,
     "wiring": "component-adapter"
   },
   {
     "english": "Status",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.920e413c7d41",
-    "line": 382,
+    "line": 394,
     "wiring": "explicit-translation"
   },
   {
     "english": "Shows the most important status message. Click for details.",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.4bc323a5bcb0",
-    "line": 383,
+    "line": 395,
     "wiring": "explicit-translation"
   },
   {
     "english": "STATUS",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.8c2e4a035f5f",
-    "line": 384,
+    "line": 396,
     "wiring": "explicit-translation"
   },
   {
     "english": "Status details: health, suggestions, why gaps were skipped, latency and CPU, diagnostics",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.99a1ccb7f9d3",
-    "line": 385,
+    "line": 397,
     "wiring": "explicit-translation"
   },
   {
     "english": "Not now",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.a0e63d7c7125",
-    "line": 386,
+    "line": 398,
     "wiring": "explicit-translation"
   },
   {
     "english": "Dismiss suggestion",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.ae5e3911d51a",
-    "line": 387,
+    "line": 399,
     "wiring": "explicit-translation"
   },
   {
     "english": "UNDO",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.6f8365b681f8",
-    "line": 388,
+    "line": 400,
     "wiring": "explicit-translation"
   },
   {
     "english": "Restore the previous values",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.7b4280a69779",
-    "line": 389,
+    "line": 401,
     "wiring": "explicit-translation"
   },
   {
     "english": "REVIEW",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.182e499256be",
-    "line": 406,
+    "line": 418,
     "wiring": "explicit-translation"
   },
   {
     "english": "APPLY",
     "file": "Source/features/health/Gui.cpp",
     "key": "s.2cbf6555f21e",
-    "line": 406,
+    "line": 418,
     "wiring": "explicit-translation"
   },
   {
