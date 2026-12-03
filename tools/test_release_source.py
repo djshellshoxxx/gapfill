@@ -122,6 +122,9 @@ class ReleaseSourceTests(unittest.TestCase):
                 self.validate(pages)
 
 
+@unittest.skipIf(os.name == "nt", "executes release-beta.yml's verify step, which runs only on ubuntu-latest; "
+                 "on Windows runners `bash` is the WSL stub (no distribution), so it is covered by the "
+                 "Linux preflight and QA jobs. The pure-Python validator tests above still run here.")
 class ReleaseSourceWorkflowTests(unittest.TestCase):
     """Execute the real release verify step, replacing only GitHub and tag reads."""
 
