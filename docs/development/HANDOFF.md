@@ -1,4 +1,160 @@
-# Release continuation (2026-11-18, full-assurance repairs for 5667f8a)
+# Release continuation (2026-12-02)
+
+Continue `djshellshoxxx/gapfill` through the existing #40/#43/#44 stack and the
+existing recorder follow-up. Read `AGENTS.md`, engineering standards, `DECISIONS.md`,
+`STATUS.md` and latest session notes. Fetch live refs/jobs before acting; the SHAs
+below are verified checkpoints, not permanent heads. All assigned implementation
+and independent-review slices are complete; no source freeze remains active.
+
+## Current source and integration order
+
+| Work | Verified checkpoint and status |
+|---|---|
+| #40 candidate | `da07ddf7bf4b441dddb0031984b9e2920ce5df30`; tree `0208688467f9641ae4cb482f1858be726e63dd4d`, verified equal to reviewed local `0f7db45` |
+| #43 sparse-preset routing | `6f14bec6ad322291ed4e73b9d11e3d9b5c8ada80`; base #40; independent review/native proof complete; platform checks pending |
+| #44 complete callback capture/replay | `e90d6a97c225e1b0eadaf6fd47134753d79e68ff`; stacked on #43; independent review/native proof complete; unit/platform checks pending |
+| Recorder follow-up | Existing branch `codex/fix-recorder-lifecycle-20261202`; previously published `673a182bd70e51b6c549071129797afd521105cd`, parent #44. This continuation consolidates the candidate and parser repair into that branch; fetch its latest head |
+| Latest recorder source proof | Parser source `705277da0614d0cd05492ca7cf63d286882d8440`, integrated locally as `de48a1dee6f18ced31ad859719073ff62e6e76ea`; exact-source review and bounded current-code integration passed |
+
+1. Refresh current heads, ownership and checks. #40 push assurance is run
+   [47037984457](https://github.com/djshellshoxxx/gapfill/actions/runs/47037984457);
+   PR run is 47037991728. Both were queued/pending at the last inspection.
+2. After required checks pass, merge reviewed **#43 into #40**. Retarget **#44 to
+   #40**, recheck the new base/head and checks, then merge it when qualified.
+3. When a PR slot opens, propose the **existing recorder branch** as a separate PR.
+   It contains start/stop/save lifecycle protection plus the related parser-bound
+   repair. Preserve both the explicit `EventRecorderLifecycle` TSan filter and GDB
+   dependency. Qualify its required checks and integrate it through #40. No fourth PR.
+4. Resolve actual failures and obtain complete native/sanitizer/soak assurance on
+   the **final #40 SHA** before merging #40 into master. Ordinary PR green, docs-only
+   green and success from older source cannot qualify that commit. Preserve the #42
+   release-source gate and all artifact/manual acceptance requirements.
+5. With integration qualified, select the remaining EVENT transport-validity/model-
+   subtree recording, STATE-GRAPH or CORE-CALLBACK work after establishing a concrete
+   reproducer and ownership. Avoid repeating completed baselines without new evidence.
+6. Update this existing ledger with actual integrated SHAs/results. Release publication
+   and use of signing identities are not authorized by this handoff.
+
+## What is implemented and verified
+
+- **#42**, merged at `d1f9c8c39dfa37dbe24988c265c81703200d7905`, rejects missing,
+  skipped, failed, cancelled, incomplete or foreign-source release assurance. Its
+  independent review and 15 original targeted regressions passed.
+- **#43** preserves `wetSolo`, `wetBusMainMode` and `wetBusLevel` when sparse presets
+  omit them; host-session restoration remains intact. **#44** retains full host
+  callback sizes, bounds replay allocation and fixes tempo-aware health continuity.
+  Actual baseline `4590ea1` reproduced five failures. Repaired `6e0e282` has the same
+  tree as published #44 (`b50a45cec64b23cc0a54ecfb258eb751e8e11ded`): seven selections
+  passed, **179 executions / 175 distinct tests**. Details are in STATUS.md.
+- **Recorder lifecycle**, local `7819782` / published `673a182`, prevents entered or
+  stale writers from crossing stop/restart and refuses unsafe saves without replacing
+  an existing destination. Core native and fully instrumented GCC14 TSan each passed
+  **10/10**. Full 535-TU Clang build at equivalent local `e9c8092` passed actual
+  processor busy-save, lifecycle, Events, Health and Golden selections:
+  **101 executions / 99 distinct tests**, all exit zero through teardown.
+- **GlobalSettings**, external `f8c1197`, releases its weakly shared instance when
+  the last holder releases it, flushing settings first. Independent source review
+  passed. The unchanged actual-source regression fails 0/1 against old production
+  in tests-only `96d0d66`, then passes **1/0**, including persisted-value reload and
+  successful teardown. Real JUCE/persistence were used; no pluginval fix is inferred.
+- **Event parser**, `705277d`, removes signed narrowing that accepted high-bit record
+  indexes beyond the declared count. A one-line unsigned comparison retains formats
+  1-3 and terminal commands at `block == numBlocks`. Native baseline `f6336bb` failed
+  at format 1/block 2147483648 (1 pass/1 fail); repaired **2/0** covers 12 rejected and
+  nine accepted boundary combinations, including unchanged output on rejection.
+  Existing codec tests are unchanged; the new test TU is registered normally.
+- **Current recorder integration**, local `de48a1d`, freshly compiled actual
+  EventRecorder and the parser tests, then passed **parser 2/0 + lifecycle 10/0**,
+  exit zero. Unchanged lifecycle-test and JUCE/helper objects were reused after
+  source/blob and compiler checks; the failed fresh test-TU compile is preserved
+  separately. This is bounded core integration, not a full processor/host build.
+- **CI repairs**, published in #40 at `da07ddf`, restore native Git Bash fixture
+  execution on Windows and prevent shell-startup errors from appearing as expected
+  release rejection. The temporary external Windows skip is superseded; its commit
+  remains in ancestry. Focused release-source **20/20**, crash diagnostics **14/14**,
+  reconciled candidate tooling **145/145** all passed. The debugger adapter preserves
+  the original failure and attempts one bounded replay; successful replay never
+  clears failure. Actual signal and process-cleanup regressions passed.
+- Final local parser integration passed **145/145 tooling in 4.765 s**, 362 stable
+  parameter IDs, completeness zero failures/six existing exemptions, layout and
+  i18n freshness (3,243 keys). No format, parameter, DSP or golden change was made.
+
+## Exact gates and unresolved limits
+
+#43's Linux job 143981483654 passed **1,726 native / 126 Python / GUI lifecycle 1/1**;
+Linux/Windows builds and CI gate remain unfinished. That run used earlier base
+`3c670e1`. #44 preflight/change detection passed; unit job 144015969151 is queued.
+No current candidate native/sanitizer/platform result exists yet. Independent worker
+reviews are complete; no GitHub review was submitted and no branch protection was bypassed.
+
+Older [run 47020979661](https://github.com/djshellshoxxx/gapfill/actions/runs/47020979661)
+at `d1f9c8c` passed both sanitizer jobs and all four platform builds, but failed two
+full-QA rows. Windows passed 1,722 native tests and failed four WSL-based Python fixtures
+(now repaired, actual hosted Windows execution pending). Linux MIDI-OFF passed 1,723
+native/126 tooling, then pluginval 1.0.4 printed SUCCESS and exited -11/SIGSEGV with
+seed `0x7914a01`, strictness 10/in-process. No backtrace established the cause. The
+GlobalSettings repair addresses a plausible hazard; qualify the repaired GapFill
+source with pluginval 1.0.4 and preserve failures even when replay succeeds. GDB is installed by the new
+Linux workflow; local debugger/ptrace and X11 socket use were unavailable.
+
+Historical `ae87910a32ebe24c2c9f8e1758b4ce7d5e866642` passed all 17 jobs in
+[run 44267822342 attempt 2](https://github.com/djshellshoxxx/gapfill/actions/runs/44267822342),
+including eight assurance rows and 300-second soak. It does not qualify later changes.
+StateCompat002's historical release-render fingerprint is unverified for the local
+Clang/platform; checked-in Golden comparisons passed.
+
+Full incremental rebuild at combined local `945dd7e`, tree `c1de9cf`, was killed in
+unchanged Strings.cpp even after verified temporary PCH bypass. No current full binary
+was produced. The surviving full executable SHA256
+`7bf6eec4410f83e824dd1816bcb91d6689f4fad967d1c208be6033ca9e4ca91a` belongs to
+`e9c8092`; never relabel it as new source. Stop repeating heavy builds until resources
+improve. An earlier host restart removed the first `6e0e282` build/logs; its recorded
+results remain historical. Later recovered evidence is saved in the workspace.
+
+Real DAW/hardware use, listening, screen readers, visual acceptance, long soak and
+signing/notarization remain unverified. The feature freeze remains except approved
+F-G01. F-L20, F-X06 cross-process co-operation, F-M03 editor growth and MIDI Program
+Change remain post-1.0. Preserve parameter IDs/order, plugin identity, formats,
+fixtures and goldens. No beta2 release was published. Deferred branches/backups stay
+under the existing `docs/progress/P2-branch-dispositions-20261104.md` disposition ledger.
+
+## Commands, evidence and publication
+
+Run normal tooling from the chosen checkout:
+
+```bash
+python3 -m unittest discover -s tools -p 'test_*.py'
+python3 tools/validate_repo.py
+python3 tools/audit/completeness_audit.py
+python3 tools/check_layout_literals.py
+python3 Source/features/i18n/build_catalog.py --check
+```
+
+The workspace is `/workspace/scratch/2e641817c806`. Persistent evidence is under
+`native-lifecycle-validation/` (full e9c8092 results; `global-settings/no-pch/`;
+`integrated-945dd7e/` failed build; `event-parser-integrated/` current recorder proof),
+`ci-diagnostics-d1f9c8c/`, and `event-parser-{red-f6336bb,green}.log`.
+The current bounded recorder binary is
+`/tmp/gapfill-event-parser-integrated-2e641817c806/event-recorder-tests`; its manifest
+records reused objects and exact current-source proof. Temporary paths may be lost.
+
+For a necessary full rebuild only after resources improve, source
+`native-lifecycle-validation/env.sh`, then run
+`cmake --build /tmp/gapfill-clang-build-2e641817c806 --target GapFillTests --parallel 1`.
+Keep source frozen while compiling. All original TUs/definitions must remain; the
+only PCH configuration is temporary. Select `EventRecorderLifecycle` explicitly:
+`Events` does not select that group. The full target now also registers the new
+GlobalSettings and parser test files; no current full-build pass is claimed.
+
+Shell push has no credential; the GitHub Git-data connector published guarded refs.
+Always re-read the live head, preserve concurrent work, verify exact remote tree
+identity and use expected-head updates. Never force-push, create a fourth PR, borrow
+old qualification, or suppress a failed validator exit. No runs were cancelled by
+this continuation; cancellation/browser capabilities were unavailable.
+
+---
+
+# Historical release continuation (2026-11-18, full-assurance repairs for 5667f8a)
 
 - Candidate stays `integration/gapfill-release-20261116`, draft PR #40. It now also
   contains #35 (docs/dev/14). With that, #32/#35/#36/#37/#38/#39 are all ancestors of #40.

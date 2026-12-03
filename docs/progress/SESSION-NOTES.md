@@ -3,6 +3,162 @@
 Read this before re-deriving anything. Newest first inside each section.
 
 ## Decisions
+
+- 2026-12-02 EVENT parser cycle completed: source `705277da0614d0cd05492ca7cf63d286882d8440`
+  (local integration `de48a1dee6f18ced31ad859719073ff62e6e76ea`) repairs one signed-
+  narrowing bound in fromFileText. Exact-source independent review approved. Native
+  baseline `f6336bb` is1pass/1fail atformat1/block2147483648; repaired2/0 across
+  12 rejection+9 inclusive terminal cases forformats1-3, preserving output on failure.
+  Final delta: EventRecorder.cpp one comparison, TestEventParser.cpp, explain.cmake
+  registration. Existing TestEventsCodec.cpp unchanged; no format/DSP/ID change.
+  Consolidate into existing recorder-lifecycle branch, not another remote branch/PR.
+- 2026-12-02 final bounded integration at `de48a1d` compiled current EventRecorder
+  and parser tests; parser2/0+lifecycle10/0 passed, exit0. Unchanged lifecycle test
+  and JUCE/helper objects were reused after exact source/blob/compiler checks;
+  the failed fresh lifecycle-test compile is preserved in initial-attempt.json.
+  Manifest/logs: `native-lifecycle-validation/event-parser-integrated/`; new binary
+  SHA25695eced06c114cafd780014b024df1e388b79ba1154a14e76968f93e80d3529e0.
+  Actual full tooling145/145 in4.765s; 362 IDs, completeness0/6exempt, layout and
+  i18n3243/fresh passed. This is core integration, not full processor/host qualification.
+- 2026-12-02 latest hosted snapshot: #40da07ddf push47037984457 queued, PR47037991728
+  pending. #43 native/preflight passed, Linux/Windows builds/gate queued or absent.
+  #44 preflight/change detection passed; unit144015969151 queued. Older d1 ASan/UBSan
+  now SUCCESS (artifact15684754823), as are both sanitizers and all four platform builds.
+  Only the known Windows harness and Linux pluginval QA jobs failed; no new failure.
+- 2026-12-02 CI/ledger publication completed on existing #40:
+  `da07ddf7bf4b441dddb0031984b9e2920ce5df30`, parent `6d5caf1`, exact remote tree
+  `0208688467f9641ae4cb482f1858be726e63dd4d` matches reviewed local `0f7db45`.
+  Push assurance run47037984457 and PR run47037991728 initially queued/pending.
+  PR body now separates actual local proof from pending qualification. No new PR.
+- 2026-12-02 combined local integration at `945dd7e` (history-only merge `d1231ff`,
+  same tree `c1de9cff5b6dc04aa6945d326fa3904762fe4c56`) passed145/145 tooling in
+  4.894 s and i18n3243 keys/fresh. The final bounded full-build attempt retained all
+  536TUs/definitions but was killed in unchanged Strings.cpp even without its temporary
+  PCH, exit1 after15.27s. No new native tests ran; surviving binary SHA2567bf6eec...
+  still belongs to `e9c8092`. Evidence: `native-lifecycle-validation/integrated-945dd7e/`.
+  Do not retry heavy builds until resources improve or relabel a stale executable.
+- 2026-12-02 independent GlobalSettings red/green complete: unchanged new GF_TEST
+  against tests-only `96d0d6637ef0fd348e53ddb44ead68638bb200a2` fails0/1 at
+  `observer.expired()`, exit1; production `f8c1197` passes1/0, reloads the saved
+  value and exits0 through teardown. Bounded harness compiles actual settings,
+  SafeXml/XmlLimits/TestFramework and links existing pinned JUCE core/events/data_structures
+  objects, no mocks. Peak compile/link child RSS~215MiB. Exact source/object hashes,
+  commands and logs: workspace `native-lifecycle-validation/global-settings/no-pch/`.
+  Full incremental compilation was killed twice in unchanged Strings.cpp under low
+  shared memory; no full build or plugin unload pass is inferred. Root source freeze
+  at `96d0d66` is released. The specific hosted SIGSEGV still needs qualification.
+- 2026-12-02 concurrent worker reconciliation: candidate advanced from `3c670e1` to
+  `6d5caf170df6a8bbbece98418239405ad4d2e597` while publication was prepared. The
+  expected-head guard stopped the write before mutation. Preserve both external
+  commits in history: GlobalSettings weak-slot lifetime repair `f8c1197` and the
+  temporary Windows release-fixture skip `6d5caf1`. Independent review approved the
+  lifetime contract and replacing only the skip with `13a078f`'s portable harness.
+  Reconciled local source `7b2da0a` passed 145/145 Python tooling tests in 4.395 s,
+  362-ID validation, completeness (zero failures/six exemptions), layout and i18n
+  freshness (3,239 keys). Actual plugin unload qualification remains required.
+- 2026-12-02 hosted refresh: #43 Linux full-unit job143981483654 passed native1,726/1,726,
+  Python126/126 and GUI lifecycle1/1. Linux/Windows builds and CI gate remain pending;
+  #44 preflight/change detection remain queued. #43 ran against older base `3c670e1`.
+  In older full-assurance run47020979661, macOS Intel subsequently passed native1,722,
+  Python126, lifecycle1, performance22, pluginval and CLAP; TSan passed. ASan/UBSan
+  still executes tests, with no reported outcome. No additional distinct failed job
+  was found, and none of these results qualifies the final combined candidate.
+- 2026-12-02 CI follow-ups consolidated into this candidate update: Windows harness
+  source `13a078f` and validator diagnostic source `de924b9`, independently reviewed.
+  Combined Python discovery: 145/145 passed in 4.265 s; focused release-source 20/20
+  and crash-diagnostic 14/14 independently executed. Real subprocess tests preserve
+  SUCCESS-then-SIGSEGV failure despite successful diagnostic replay and prove child
+  cleanup after timeout or debugger exit 0/7. One bounded GDB replay retains original
+  validation options/seed and uses pidfds for safe cleanup; no original failure is
+  suppressed. Actual GDB/pluginval reproduction remains hosted-only: local ptrace
+  returned EPERM and debugger/validator tools were unavailable; no bypass attempted.
+- 2026-12-02 integrated lifecycle native verification completed on `e9c8092`, exact tree
+  `280e4d815ff3daecbc2382b1b2da6cd9f1049084` = published `673a182` / local `7819782`.
+  Full 535-TU Clang build passed. Actual processor busy-save 1/0, lifecycle 10/0,
+  Events 52/0, Health 26/0, Golden 12/0: 101 passing executions / 99 distinct tests,
+  all exit zero through teardown, no signals/timeouts/UNVERIFIED. Health's presentation
+  layout case passed headless; no native window/screenshots or interactive GUI claim.
+  Source freeze released. Durable results, logs and env.sh: `native-lifecycle-validation/`
+  in the workspace. Do not repeat this verification merely to resume the task.
+- 2026-12-02 Windows CI blocker diagnosed: d1 job143964677426 passed 1722 native tests
+  but four release-source Python cases selected WSL Bash, producing 122/126. One negative
+  case falsely passed startup failure. Source `13a078f` verifies native Git Bash/MSYS,
+  binds the actual Python interpreter, uses shell-function fixtures and spaced paths,
+  and requires startup plus the intended rejection reason. Production release gate
+  unchanged; independent review/20 focused tests passed, 131 tooling tests passed.
+  Publish this CI-only follow-up through #40; hosted Windows validation is still required.
+- 2026-12-02 Linux validator blocker diagnosed: d1 job143964677365 passed 1723 native
+  and 126 tooling tests, then pluginval1.0.4 printed SUCCESS and exited -11/SIGSEGV,
+  seed0x7914a01, strictness10 in-process. No stack was captured; plugin-versus-validator
+  cause remains unproven. Preserve failure even if diagnostic replay passes. Bounded
+  GDB evidence collection is now implemented as recorded above; original hosted evidence is
+  in workspace `ci-diagnostics-d1f9c8c/` (artifacts15682469202/15683018447).
+- 2026-12-02 native repaired-source validation: `6e0e282f1a7f76488e929ec0a999ca1602418f40`
+  has exact tree `b50a45cec64b23cc0a54ecfb258eb751e8e11ded`, equal to `185c027` and
+  published #44 source `e90d6a9`. All seven filters exited zero: WetOut 17/0, Events 51/0,
+  WetBus 25/0, StateQa 7/0, StateCompat 12/0, Transport 55/0, Golden 12/0. This is 179 passing
+  executions/175 distinct tests because filters match group/name. Baseline `4590ea1`
+  reproduced WetOut 15/2 and Events 47/3. Clang 19.1.7, MIDI_OUT=ON, diagnostic
+  `-O0 -g0 -DNDEBUG -ffp-contract=off`, local PCH only; all original TUs/tests retained.
+  StateCompat002 historical release-render fingerprint remains unverified for this
+  Clang/platform; all checked-in Golden comparisons passed. These results remain tied to `6e0e282`.
+- 2026-12-02 source checkpoints (fetch live refs; do not treat them as permanent heads):
+  #42 merged at `d1f9c8c39dfa37dbe24988c265c81703200d7905` after independent review/15 tests;
+  published #40 branding checkpoint `3c670e1e98f8ef8a3236595cab3aacfb9aa2f4ac` matches local
+  `8d88be5` and retains master `fc1e12a`. #32/#35/#36/#37/#38/#39/#41 already absorbed.
+  Shell push lacked a credential; connected GitHub Git-data API publication succeeded and
+  exact remote trees were verified. Expected-head guards remain required for subsequent writes.
+- 2026-12-02 #43 routing (`6f14bec6ad322291ed4e73b9d11e3d9b5c8ada80`) and stacked #44
+  callback/replay (`e90d6a97c225e1b0eadaf6fd47134753d79e68ff`) are READY FOR REVIEW with
+  independent review and native red/green complete. #43 preflight last passed, unit queued;
+  #44 last had no jobs. Publish ledger through #40 before final functional merges; after
+  required checks, #43 -> #40, retarget #44 -> #40, full exact-SHA assurance, then #40 -> master.
+- 2026-12-02 final local lifecycle tooling: root `e9c8092`, exact tree `280e4d8`,
+  passed all 126 Python tooling tests in 3.224 s; 362 stable IDs validated, completeness
+  0 failures/6 exemptions, layout passed and i18n 3,243 keys/no stale outputs.
+- 2026-12-02 earlier tooling: combined tree `185c027` passed 126/126 Python tests in 2.456 s,
+  validation 362 stable IDs, completeness 0 failures/6 existing exemptions, layout and
+  i18n 3,241 keys/no stale outputs. Earlier 125/126 plus isolated provenance-test pass is
+  historical; original transient Git error/timeout detail unavailable. Separate nightly
+  tooling remains 19/20 with GPG socket failure. Packaging, CI/build helpers, four strict-warning
+  C++ helpers and syntax passed. Xvfb sockets were blocked before the restart; post-restart availability and manual acceptance are unverified.
+- 2026-12-02 qualification: [run 44267822342 attempt 2](https://github.com/djshellshoxxx/gapfill/actions/runs/44267822342)
+  passed all 17 jobs at `ae87910a32ebe24c2c9f8e1758b4ce7d5e866642`, including native/sanitizer/soak.
+  Later [run 47020979661](https://github.com/djshellshoxxx/gapfill/actions/runs/47020979661) on
+  `d1f9c8c` has failed Full QA Linux MIDI_OUT=OFF and Windows jobs; diagnosis and repair
+  state are recorded above. macOS ARM and Linux MIDI_OUT=ON passed, as did the previously observed
+  Linux full unit tests and performance/300-second soak. Refresh remaining conclusions;
+  no new full qualification claimed.
+- 2026-12-02 active `recorder_lifecycle` assignment: reconstruction is committed locally as
+  `781978238ba91f836a676de631eeca77df9ca2f9` and published at
+  `673a182bd70e51b6c549071129797afd521105cd` on `codex/fix-recorder-lifecycle-20261202`,
+  parent #44 source `e90d6a9`. Verified remote tree `280e4d815ff3daecbc2382b1b2da6cd9f1049084`
+  equals the local reconstruction. Independent exact-source review approved; 13 Python
+  i18n/native-QA tests passed in 0.915 s, diff check passed, MODULES table corrected.
+  Fresh GCC 14 core-only harness passed 10/10 `EventRecorderLifecycle`, exit zero, at
+  exact reconstructed tree `280e4d8`, using actual recorder/codec/tests and pinned JUCE
+  `91ad83a` with strict warnings. This is separate from the pre-restart historical 10/10.
+  Fresh fully instrumented GCC 14 TSan harness also passed 10/10, exit zero/no reports;
+  pinned JUCE core and actual recorder/codecs were instrumented. Diagnostics.cpp, health/Gui.cpp
+  and complete TestEvents.cpp syntax checks passed. Actual processor busy-save/restart and
+  integrated native selections subsequently passed as recorded above; interactive GUI
+  and hosted qualification remain pending. `Events` does not select the
+  lifecycle category. No fourth PR. Native/TSan runtime and build logs are in workspace root,
+  including `recorder-lifecycle-{native,tsan}-7819782.log`. Do not repeat core/TSan unless source changes.
+- 2026-12-02 verified root checkpoint: `e9c809275f6f2f8c53a34d76267fcd07ab327c33`, exact tree
+  `280e4d815ff3daecbc2382b1b2da6cd9f1049084`. Full-build recovery and actual processor
+  integration completed; the source freeze is released. Engineering worker slices
+  are complete; the coordinator owns candidate publication and check-gated integration.
+  No runs were cancelled by this continuation:
+  the connector lacks cancellation and both browser options are unavailable. Older
+  #40/#44 runs were already cancelled when inspected; current #43/#44 must continue.
+  Remaining EVENT transport-validity/model-subtree recording, STATE-GRAPH and CORE-CALLBACK stay open.
+- 2026-12-02 host restart removed `/tmp`, including native logs/results, executable,
+  build/toolchain and the uncommitted lifecycle repair. Workspace and Git history survived.
+  Completed native outcomes at `6e0e282` remain preserved in tool output; do not claim the
+  former green-results/validation-config JSON or red logs still exist. Earlier GCC Release/O0
+  builds were killed; Clang recovery linked the full native executable. Build-action counts
+  are not test counts.
 - 2026-11-18 P3 TAIL: Tests/features/TestHostTail.cpp has been rewritten and pushed as claude/p3-tail-host-tests
   (stacked on #40). 5 real-processor tests: every card, max-feedback Dub and the all-card cascade, mono,
   44.1/96/192 kHz, the off ramp and concurrent host queries. Measured: Dub max feedback rings 8.36 s and
@@ -73,6 +229,10 @@ Read this before re-deriving anything. Newest first inside each section.
 - absorbed-branch check: merge-tree --write-tree <int-or-master> <branch> == that ref's tree.
 
 ## Pitfalls
+- Set `CMAKE_BUILD_PARALLEL_LEVEL=1` in the environment before configuring on constrained machines:
+  a `-DCMAKE_BUILD_PARALLEL_LEVEL=1` cache entry does not limit JUCE's helper bootstrap.
+- `xvfb-run` can return zero despite X-server socket failures in a restricted runtime; require
+  `tools/qa/x11_test_session.py` to connect before counting any GUI test as executed.
 - Test harness sync: use gftest::TestBarrier/TestSemaphore (Tests/support/TestSync.h), not std::barrier/semaphore
   (Apple libc++ atomic-wait stalls; TSan cannot see futex-based waits).
 - Unpaced stress spin loops starve the message thread on <= 3 cores. Yield once per block/sweep.

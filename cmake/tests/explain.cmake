@@ -7,6 +7,7 @@ list(APPEND GAPFILL_TEST_SOURCES
     Tests/features/TestTimeline.cpp
     Tests/features/TestEvents.cpp
     Tests/features/TestEventsCodec.cpp
+    Tests/features/TestEventParser.cpp
     Tests/features/TestEventRecorderLifecycle.cpp
     Tests/features/TestExplainGui.cpp
 )

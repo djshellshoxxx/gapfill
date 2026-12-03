@@ -41840,98 +41840,98 @@
     "english": "favourites",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 15,
+    "line": 25,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "GAPFILL_SETTINGS_FILE",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 60,
+    "line": 73,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "gapfill-unit-test-settings-",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 65,
+    "line": 78,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": ".xml",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 65,
+    "line": 78,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "GapFill",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 68,
+    "line": 81,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "settings.xml",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 68,
+    "line": 81,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "\r\n",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 127,
+    "line": 141,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "\n",
     "file": "Source/features/presetbrowser/GlobalSettings.cpp",
     "key": null,
-    "line": 151,
+    "line": 165,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "uiScalePercent",
     "file": "Source/features/presetbrowser/GlobalSettings.h",
     "key": null,
-    "line": 70,
+    "line": 72,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "firstRunDone",
     "file": "Source/features/presetbrowser/GlobalSettings.h",
     "key": null,
-    "line": 71,
+    "line": 73,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "contrast",
     "file": "Source/features/presetbrowser/GlobalSettings.h",
     "key": null,
-    "line": 72,
+    "line": 74,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "controlSize",
     "file": "Source/features/presetbrowser/GlobalSettings.h",
     "key": null,
-    "line": 73,
+    "line": 75,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "focusRingPx",
     "file": "Source/features/presetbrowser/GlobalSettings.h",
     "key": null,
-    "line": 74,
+    "line": 76,
     "wiring": "protected-or-nonprose"
   },
   {
     "english": "language",
     "file": "Source/features/presetbrowser/GlobalSettings.h",
     "key": null,
-    "line": 75,
+    "line": 77,
     "wiring": "protected-or-nonprose"
   },
   {

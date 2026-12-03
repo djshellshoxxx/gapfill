@@ -39,6 +39,34 @@ Every other unavailable applicable step blocks strict automated acceptance. Fast
 
 `python3 -m unittest tools/test_qa_matrix.py` exercises real subprocess exits, Python unittest counts/skips, metadata collection, AU identity and strict report reconciliation. Tests include crash/unrelated-error rejection, same-case assertion/cleanup failures, damaged logs, mismatched candidates and malformed evidence. Native DSP, host and validator results require their actual executables and environments.
 
+## Crashed validator diagnostics
+
+When a Linux `pluginval` process dies from a signal, `run_matrix.py` retains the
+original failure, exit code, signal, duration, command and raw-log hash. The
+`validator_crash.py` adapter attempts one GDB replay if the original log contains
+one unambiguous random seed and GDB is installed. It keeps the original target,
+strictness, in-process mode and GUI coverage, and pins the observed seed. Missing
+or inconsistent inputs remain explicitly unavailable instead of being guessed.
+
+The replay has a 120-second deadline. Every exit path stops remaining members
+of its debugger session, including inferiors in separate process groups. Linux
+process handles (pidfds) and an unreaped session leader prevent PID reuse from
+directing cleanup at another task; when these handles are unavailable, replay
+fails before starting a debugger. It saves a text backtrace and
+shared-library listing in `pluginval-crash-debugger.log`, retaining at most the
+last 1 MiB plus a truncation notice. It does not dump environment variables,
+frame arguments or core files. The row's `crash_diagnostic` object records the
+actual debugger command, completion/timeout/unavailability, log hash and whether
+a backtrace was observed. Linux native QA installs GDB for this purpose.
+
+**A successful replay cannot clear the original signal failure.** Debugger
+timing can mask a race; diagnostic completion is not validation or a fix. A
+hosted reproduction and stack are still needed to attribute a real crash.
+`python3 -m unittest tools.test_validator_crash tools.test_qa_matrix` covers that
+boundary, seed preservation, debugger failures and bounded cleanup. The Linux
+tests exercise a real signalled child and cleanup of a real child process group;
+the debugger-output fixtures do not claim to reproduce a plugin crash.
+
 ## Release source qualification
 
 `release_source.py` consumes the complete paginated jobs response from the selected CI run.

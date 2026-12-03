@@ -705,7 +705,7 @@ juce::Result fromFileText (const juce::String& text, ReplayData& out)
             return juce::Result::fail ("Event file contains orphan recipe extras");
     }
 
-    if (! d.records.empty() && (int) d.records.back().block > d.numBlocks)
+    if (! d.records.empty() && d.records.back().block > (std::uint32_t) d.numBlocks)
         return juce::Result::fail ("Event records run past the recorded block count");
 
     out = std::move (d);

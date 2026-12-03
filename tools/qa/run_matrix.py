@@ -36,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from provenance import collect_provenance, tool_version
+from validator_crash import diagnose_pluginval_crash
 
 REPO = Path(__file__).resolve().parents[2]
 COUNT_RE = re.compile(r"(\d+) passed, (\d+) failed")
@@ -135,6 +136,10 @@ def run_step(spec: StepSpec, *, cwd: Path, log_dir: Path, runner=subprocess.run)
     if code < 0 or code >= 128:                              # killed by a signal / crash
         row["detail"] = f"crashed or was killed (exit {code}); collect a dump from the OS crash handler and attach it"
         row["crash"] = True
+        if spec.name == "pluginval" and code < 0:
+            # A diagnostic replay can change timing. Never replace this row's
+            # original failure, exit, signal, command, duration or log with it.
+            row["crash_diagnostic"] = diagnose_pluginval_crash(spec.cmd, output, cwd=cwd, log_dir=log_dir)
         return row
 
     if spec.expect_nonzero:

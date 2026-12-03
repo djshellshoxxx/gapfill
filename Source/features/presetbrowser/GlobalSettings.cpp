@@ -6,10 +6,20 @@ namespace gapfill::settings
 
 namespace
 {
-    std::shared_ptr<GlobalSettings>& sharedSlot()
+    // Weak: the instance lives exactly as long as its users (editor, panels) and is destroyed
+    // with them. A process-lifetime static owner outlived JUCE's own statics at plugin
+    // unload: its PropertiesFile timer then touched the already-destroyed ShutdownDetector
+    // (use-after-free; pluginval exited -11 after SUCCESS on Linux).
+    std::weak_ptr<GlobalSettings>& sharedSlot()
     {
-        static std::shared_ptr<GlobalSettings> instance;
+        static std::weak_ptr<GlobalSettings> instance;
         return instance;
+    }
+
+    juce::File& testFileOverride()
+    {
+        static juce::File file;
+        return file;
     }
 
     const char* favouritesKey = "favourites";
@@ -49,10 +59,13 @@ std::shared_ptr<GlobalSettings> GlobalSettings::shared()
 {
     auto& slot = sharedSlot();
 
-    if (slot == nullptr)
-        slot = std::make_shared<GlobalSettings> (defaultFile());
+    if (auto existing = slot.lock())
+        return existing;
 
-    return slot;
+    const auto& overrideFile = testFileOverride();
+    auto created = std::make_shared<GlobalSettings> (overrideFile == juce::File() ? defaultFile() : overrideFile);
+    slot = created;
+    return created;
 }
 
 juce::File GlobalSettings::defaultFile()
@@ -71,7 +84,8 @@ juce::File GlobalSettings::defaultFile()
 
 void GlobalSettings::useFileForTests (const juce::File& f)
 {
-    sharedSlot() = std::make_shared<GlobalSettings> (f);
+    testFileOverride() = f;
+    sharedSlot().reset();
 }
 
 int GlobalSettings::getInt (const juce::String& key, int fallback) const

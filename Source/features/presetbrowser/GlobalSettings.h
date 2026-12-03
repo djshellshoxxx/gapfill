@@ -31,14 +31,16 @@ public:
     explicit GlobalSettings (const juce::File& file);
     ~GlobalSettings();
 
-    /** The process-wide instance (created on first use at `defaultFile()`). */
+    /** The shared instance while anything holds it (created on demand at `defaultFile()`).
+        Not process-lifetime: it is destroyed (and flushed) when the last holder releases it,
+        so no JUCE timer outlives plugin unload. Hold the returned pointer while you use it. */
     static std::shared_ptr<GlobalSettings> shared();
 
     /** `GAPFILL_SETTINGS_FILE` if set, else the per-user file. Unit-test builds
         default to a file in the temp directory so tests never touch real settings. */
     static juce::File defaultFile();
 
-    /** Replaces the shared instance (tests). Existing shared_ptr holders keep the old one. */
+    /** Makes later instances use `file` (tests). Existing shared_ptr holders keep the old one. */
     static void useFileForTests (const juce::File&);
 
     //--- state ------------------------------------------------------------------
