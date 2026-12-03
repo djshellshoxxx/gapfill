@@ -1546,8 +1546,13 @@ bool GapFillAudioProcessor::applyParameterState (const juce::ValueTree& state, b
             const auto now = current.getChildWithProperty ("id", id);
             auto node = incoming.getChildWithProperty ("id", id);
 
-            if (now.isValid() && node.isValid())
+            if (! now.isValid())
+                continue;
+
+            if (node.isValid())
                 node.setProperty ("value", now.getProperty ("value"), nullptr);
+            else
+                incoming.appendChild (now.createCopy(), nullptr); // older presets may predate this routing parameter
         }
 
         apvts.replaceState (incoming);
