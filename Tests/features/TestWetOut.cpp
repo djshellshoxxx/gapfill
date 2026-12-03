@@ -274,3 +274,99 @@ GF_TEST (WetOut, state_roundtrip_and_old_state_loads_off)
     GF_EXPECT (d.applyParameterState (tree));
     GF_EXPECT (d.getValueTreeState().getRawParameterValue ("wetSolo")->load() < 0.5f);
 }
+
+GF_TEST (WetOut, preset_load_preserves_routing_with_every_combination_of_missing_nodes)
+{
+    for (int storedMask = 0; storedMask < 8; ++storedMask)
+    {
+        GapFillAudioProcessor proc;
+        setParams (proc, { { "fill", 23.0f }, { "wetSolo", 0.0f },
+                          { "wetBusMainMode", 0.0f }, { "wetBusLevel", 6.0f } });
+        auto preset = proc.getValueTreeState().copyState();
+        int index = 0;
+        for (const auto* id : { "wetSolo", "wetBusMainMode", "wetBusLevel" })
+        {
+            const auto node = preset.getChildWithProperty ("id", id);
+            GF_EXPECT (node.isValid());
+            if ((storedMask & (1 << index)) == 0)
+                preset.removeChild (node, nullptr);
+            ++index;
+        }
+
+        setParams (proc, { { "fill", 81.0f }, { "wetSolo", 1.0f },
+                          { "wetBusMainMode", 1.0f }, { "wetBusLevel", -12.0f } });
+        GF_EXPECT (proc.applyParameterState (preset));
+        const auto& state = proc.getValueTreeState();
+        GF_EXPECT_NEAR (state.getRawParameterValue ("fill")->load(), 23.0f, 1.0e-5);
+        const auto context = "stored routing mask " + juce::String (storedMask);
+        GF_EXPECT_MSG (state.getRawParameterValue ("wetSolo")->load() == 1.0f, context);
+        GF_EXPECT_MSG (state.getRawParameterValue ("wetBusMainMode")->load() == 1.0f, context);
+        GF_EXPECT_MSG (state.getRawParameterValue ("wetBusLevel")->load() == -12.0f, context);
+    }
+}
+
+GF_TEST (WetOut, legacy_preset_file_load_and_undo_keep_the_current_routing)
+{
+    GapFillAudioProcessor proc;
+    setParams (proc, { { "fill", 23.0f } });
+    auto preset = proc.getValueTreeState().copyState();
+    for (const auto* id : { "wetSolo", "wetBusMainMode", "wetBusLevel" })
+        preset.removeChild (preset.getChildWithProperty ("id", id), nullptr);
+    juce::TemporaryFile file (".gapfill");
+    const auto xml = preset.createXml();
+    GF_EXPECT (xml != nullptr && xml->writeTo (file.getFile()));
+
+    setParams (proc, { { "fill", 81.0f }, { "wetSolo", 1.0f },
+                      { "wetBusMainMode", 1.0f }, { "wetBusLevel", -12.0f } });
+    juce::String error;
+    GF_EXPECT_MSG (proc.loadParameterStateFromFile (file.getFile(), error), error);
+    const auto& state = proc.getValueTreeState();
+    GF_EXPECT_NEAR (state.getRawParameterValue ("fill")->load(), 23.0f, 1.0e-5);
+    GF_EXPECT (state.getRawParameterValue ("wetSolo")->load() == 1.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusMainMode")->load() == 1.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusLevel")->load() == -12.0f);
+
+    // Routing can change after the load; Undo restores the sound and keeps that newer routing.
+    setParams (proc, { { "wetSolo", 0.0f }, { "wetBusMainMode", 0.0f }, { "wetBusLevel", -6.0f } });
+    GF_EXPECT (proc.undo());
+    GF_EXPECT_NEAR (state.getRawParameterValue ("fill")->load(), 81.0f, 1.0e-5);
+    GF_EXPECT (state.getRawParameterValue ("wetSolo")->load() == 0.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusMainMode")->load() == 0.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusLevel")->load() == -6.0f);
+}
+
+GF_TEST (WetOut, host_session_restore_applies_stored_routing_and_defaults_missing_routing)
+{
+    GapFillAudioProcessor source;
+    setParams (source, { { "fill", 23.0f }, { "wetSolo", 0.0f },
+                        { "wetBusMainMode", 0.0f }, { "wetBusLevel", -6.0f } });
+    juce::MemoryBlock fullState;
+    source.getStateInformation (fullState);
+
+    GapFillAudioProcessor restored;
+    setParams (restored, { { "wetSolo", 1.0f }, { "wetBusMainMode", 1.0f }, { "wetBusLevel", -12.0f } });
+    restored.setStateInformation (fullState.getData(), (int) fullState.getSize());
+    const auto& state = restored.getValueTreeState();
+    GF_EXPECT (state.getRawParameterValue ("wetSolo")->load() == 0.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusMainMode")->load() == 0.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusLevel")->load() == -6.0f);
+
+    const auto xml = juce::AudioProcessor::getXmlFromBinary (fullState.getData(), (int) fullState.getSize());
+    GF_EXPECT (xml != nullptr);
+    auto root = juce::ValueTree::fromXml (*xml);
+    auto parameters = root.getChildWithName ("GAPFILL");
+    GF_EXPECT (parameters.isValid());
+    for (const auto* id : { "wetSolo", "wetBusMainMode", "wetBusLevel" })
+        parameters.removeChild (parameters.getChildWithProperty ("id", id), nullptr);
+    const auto legacyXml = root.createXml();
+    GF_EXPECT (legacyXml != nullptr);
+    juce::MemoryBlock legacyState;
+    juce::AudioProcessor::copyXmlToBinary (*legacyXml, legacyState);
+
+    setParams (restored, { { "wetSolo", 1.0f }, { "wetBusMainMode", 1.0f }, { "wetBusLevel", -12.0f } });
+    restored.setStateInformation (legacyState.getData(), (int) legacyState.getSize());
+    GF_EXPECT_NEAR (state.getRawParameterValue ("fill")->load(), 23.0f, 1.0e-5);
+    GF_EXPECT (state.getRawParameterValue ("wetSolo")->load() == 0.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusMainMode")->load() == 0.0f);
+    GF_EXPECT (state.getRawParameterValue ("wetBusLevel")->load() == 0.0f);
+}
