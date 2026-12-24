@@ -196,7 +196,7 @@ SIDECHAIN ───────► AnalysisEngine (timing only)
 
                         FillEngine
                           ├─ gap state machine + weighted algorithm selector
-                          ├─ 4 x FillVoice (14 algorithms + stacked modifiers)
+                          ├─ 4 x FillVoice (15 algorithms + stacked modifiers)
                           ├─ SpectralSmear (shared phase-vocoder)
                           └─ protection: transient / next-event / sidechain duck
                                    │
@@ -275,4 +275,4 @@ The feature roadmap, development plan, engineering standards and QA process live
 
 ## Validation
 
-Release validation is defined in [`docs/VALIDATION.md`](docs/VALIDATION.md). CI builds VST3, CLAP and Standalone on Linux and Windows, runs the JUCE regression suite, validates VST3 with pluginval at strictness 10, validates CLAP with clap-validator, and smoke-launches the standalone application.
+Release validation is defined in [`docs/VALIDATION.md`](docs/VALIDATION.md). CI builds VST3, CLAP and Standalone on Linux and Windows (and VST3, AU, CLAP and Standalone on macOS arm64 and x86_64), runs the JUCE regression suite, validates VST3 with pluginval at strictness 10, validates CLAP with clap-validator, and smoke-launches the standalone application.
