@@ -158,7 +158,8 @@ def diagnose_pluginval_crash(command: list[str], original_output: str, *, cwd: P
             output = stream.read().decode("utf-8", "replace")
         if length > MAX_LOG_BYTES:
             output = "[earlier debugger output omitted]\n" + output
-        log_path.write_text(output, encoding="utf-8")
+        # newline="\n": keep the evidence byte-identical to the debugger output on every OS (no CRLF on Windows).
+        log_path.write_text(output, encoding="utf-8", newline="\n")
         result.update(log=str(log_path), log_sha256=hashlib.sha256(log_path.read_bytes()).hexdigest(),
                       output_truncated=length > MAX_LOG_BYTES,
                       backtrace_present=bool(re.search(r"^#\d+\s", output, re.M)))
