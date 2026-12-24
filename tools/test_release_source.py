@@ -42,6 +42,11 @@ def bash_environment(bash):
     return env
 
 
+# Git for Windows' own bash reports OSTYPE "msys"; its bash 5.3 builds (MSYS2 runtime 3.6) report "cygwin",
+# as windows-2022 runners showed on 2026-12-03. Both are the native runtime. The WSL launcher reports "linux-gnu".
+NATIVE_WINDOWS_OSTYPES = ("msys", "cygwin")
+
+
 def find_bash(windows=None):
     """Use native Git Bash on Windows; System32/bash.exe is a WSL launcher."""
     windows = os.name == "nt" if windows is None else windows
@@ -76,7 +81,7 @@ def find_bash(windows=None):
             continue
         identity = probe.stdout.splitlines()
         if (probe.returncode == 0 and len(identity) == 2 and identity[0]
-                and (not windows or identity[1].startswith("msys"))):
+                and (not windows or identity[1].startswith(NATIVE_WINDOWS_OSTYPES))):
             return bash
         failures.append(f"{bash}: exit {probe.returncode}; {probe.stdout.strip()} {probe.stderr.strip()}")
     required = "native Git Bash" if windows else "Bash"
@@ -201,6 +206,18 @@ class ReleaseSourceShellTests(unittest.TestCase):
             bash.parent.mkdir(parents=True)
             bash.touch()
             native = subprocess.CompletedProcess([], 0, "5.2\nmsys\n", "")
+            with mock.patch.dict(os.environ, {"ProgramFiles": str(program_files)}, clear=True), \
+                    mock.patch.object(shutil, "which", return_value=None), \
+                    mock.patch.object(subprocess, "run", return_value=native):
+                self.assertEqual(find_bash(windows=True), bash)
+
+    def test_windows_accepts_git_bash_5_3_reporting_cygwin(self):
+        with tempfile.TemporaryDirectory(prefix="release tools ") as directory:
+            program_files = Path(directory) / "Program Files"
+            bash = program_files / "Git" / "bin" / "bash.exe"
+            bash.parent.mkdir(parents=True)
+            bash.touch()
+            native = subprocess.CompletedProcess([], 0, "5.3.15(2)-release\ncygwin\n", "")
             with mock.patch.dict(os.environ, {"ProgramFiles": str(program_files)}, clear=True), \
                     mock.patch.object(shutil, "which", return_value=None), \
                     mock.patch.object(subprocess, "run", return_value=native):
