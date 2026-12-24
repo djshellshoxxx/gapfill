@@ -174,7 +174,15 @@ GF_TEST (StateQa, populated_session_round_trip_is_byte_identical_and_stable)
     GF_EXPECT (saveState (c) == s1);
     expectSane (c, "populated");
 
-    // state saved after processing audio equals the state saved before it (audio never edits the state)
+    // state saved after processing audio equals the state saved before it (audio never edits the state).
+    // One documented exception (C-5, Lock.lock_armed_captures_next_fill): an engaged Fill Lock with no recipe is
+    // ARMED and takes the next natural fill as its recipe. Whether populate() leaves it armed depends on the
+    // processor's time-seeded Random/Surprise (no fill in its render), so release the armed lock first: the
+    // comparison then covers every other state on every run instead of failing when the dice say "armed".
+    if (a.getFillEngine().getLockState().armed)
+        if (auto* lockParam = a.getValueTreeState().getParameter ("fl01_lock"))
+            lockParam->setValueNotifyingHost (0.0f);
+
     const auto before = saveState (a);
     renderOffline (a, drumLoop (48000.0, 150.0, 1), 300, 48000.0);
     const auto after = saveState (a);
